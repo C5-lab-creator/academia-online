@@ -106,6 +106,20 @@ export async function POST(req: Request) {
       }
     }
 
+
+    // ==========================================
+    // ERGONOMÍA Y HÁBITOS POSTURALES SALUDABLES
+    // ==========================================
+
+    else if (curso === "ergonomia") {
+      if (modalidad === "estandar") {
+        priceId = "price_1UgU5XGwdiBdCmqJtMOkmbc5";
+      } else if (modalidad === "premium") {
+        priceId = "price_1UgU5XGwdiBdCmqJzeBZJED1";
+      }
+    }
+
+
     // ==========================================
     // MAYORES 25 - TRONCALES
     // ==========================================

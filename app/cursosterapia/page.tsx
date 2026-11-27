@@ -174,7 +174,7 @@ export default async function CursosTerapia() {
 
 
             <p className="text-gray-700">
-              ✔ Envejecimiento activo.
+              ✔ Ergonomía y hábitos saludables.
             </p>
 
 

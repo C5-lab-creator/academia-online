@@ -71,6 +71,19 @@ const classroomUrls: Record<
       "https://classroom.google.com/c/ODcyMjYyNDMxNzE1?cjc=5php4hgk",
   },
 
+
+  // ====================================================
+  // ERGONOMÍA Y HÁBITOS POSTURALES SALUDABLES
+  // ====================================================
+
+  "ergonomia": {
+    estandar:
+      "https://classroom.google.com/c/OTAxMzgwMTYwODg0?cjc=jyet2dln",
+
+    premium:
+      "https://classroom.google.com/c/OTAxMzgwNTc3OTI5?cjc=qmffxkch",
+  },
+
   // ====================================================
   // MAYORES 25 - TRONCALES
   // ====================================================
