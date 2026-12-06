@@ -347,7 +347,7 @@ export async function POST(req: Request) {
       fundae_tutor_observations: fundae_enabled
         ? fundae_tutor_observations
         : null,
-      fundae_status: fundae_enabled ? "pendiente" : null,
+fundae_status: "pendiente",
     };
 
     // ======================================

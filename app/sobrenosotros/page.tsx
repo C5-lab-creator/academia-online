@@ -30,7 +30,7 @@ const team = [
   },
   {
     name: "Eduardo",
-    image: "/eduardo.jpg",
+    image: "/eduardo.jpeg",
     alt: "Eduardo, profesor de Química",
     role: "Graduado en Química",
     specialty:

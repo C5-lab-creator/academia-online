@@ -336,6 +336,7 @@ export default function AdminCursosComprados() {
             : null,
         fundae_tutor_observations:
           fundaeEnabled ? fundaeObservaciones.trim() : "",
+          fundae_status: fundaeEnabled ? "pendiente" : "pendiente",
       };
 
       console.log("DATOS ENVIADOS A LA API:", datosEnvio);

@@ -77,7 +77,7 @@ export default function AdminLayout({
           <Link href="/admin">Inicio</Link>
           <Link href="/admin/contacto">Mensajes</Link>
           <Link href="/admin/cursos">Cursos</Link>
-          <Link href="/admin/cursos-comprados">Cursos comprados</Link>
+          <Link href="/admin/cursos-comprados">Matriculas</Link>
           <Link href="/admin/reservas">Reservas</Link>
           <Link href="/admin/documentos">Documentos</Link>
           <Link href="/admin/registro">Registro alumnos</Link>
