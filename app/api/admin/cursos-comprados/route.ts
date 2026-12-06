@@ -1,361 +1,351 @@
+
 import { NextResponse } from "next/server";
-import { createClient as createSupabaseAdmin } from "@supabase/supabase-js";
+import { createClient } from "@supabase/supabase-js";
+
+export const dynamic = "force-dynamic";
+
+function respuestaError(error: string, status = 400, detalle?: string) {
+  return NextResponse.json(
+    {
+      success: false,
+      error,
+      ...(detalle ? { detalle } : {}),
+    },
+    { status }
+  );
+}
 
 export async function POST(req: Request) {
+  let compraCreada = false;
+  let compraId: string | null = null;
+
   try {
-    console.log("======================================");
-    console.log("API ADMIN CURSOS COMPRADOS");
-    console.log("======================================");
-
-    // =====================================================
-    // 1. VARIABLES DE ENTORNO
-    // =====================================================
-
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const serviceRoleKey =
-      process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-    console.log(
-      "SUPABASE URL:",
-      supabaseUrl ? "OK" : "FALTA"
-    );
-
-    console.log(
-      "SERVICE ROLE:",
-      serviceRoleKey ? "OK" : "FALTA"
-    );
+    const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
     if (!supabaseUrl || !serviceRoleKey) {
-      console.error(
-        "FALTAN VARIABLES DE SUPABASE"
-      );
-
-      return NextResponse.json(
-        {
-          error:
-            "Faltan variables de Supabase en .env.local",
-        },
-        { status: 500 }
+      return respuestaError(
+        "Faltan las variables de entorno de Supabase",
+        500
       );
     }
 
-    // =====================================================
-    // 2. OBTENER TOKEN DEL HEADER
-    // =====================================================
-
-    const authorization =
-      req.headers.get("authorization");
-
-    console.log(
-      "Authorization:",
-      authorization ? "RECIBIDA" : "NO RECIBIDA"
-    );
-
-    if (!authorization) {
-      return NextResponse.json(
-        {
-          error:
-            "No se recibió el token de autenticación.",
-        },
-        { status: 401 }
-      );
-    }
-
-    if (!authorization.startsWith("Bearer ")) {
-      return NextResponse.json(
-        {
-          error:
-            "Formato de autorización incorrecto.",
-        },
-        { status: 401 }
-      );
-    }
-
-    const accessToken =
-      authorization.replace("Bearer ", "").trim();
-
-    if (!accessToken) {
-      return NextResponse.json(
-        {
-          error:
-            "El access token está vacío.",
-        },
-        { status: 401 }
-      );
-    }
-
-    console.log("Access token recibido: OK");
-
-    // =====================================================
-    // 3. CLIENTE SUPABASE NORMAL PARA VALIDAR USUARIO
-    // =====================================================
-
-    const supabase = createSupabaseAdmin(
+    const supabaseAdmin = createClient(
       supabaseUrl,
-      serviceRoleKey
+      serviceRoleKey,
+      {
+        auth: {
+          autoRefreshToken: false,
+          persistSession: false,
+        },
+      }
     );
+
+    // Comprobar sesión y permisos de administrador
+    const authorization = req.headers.get("Authorization");
+
+    if (!authorization?.startsWith("Bearer ")) {
+      return respuestaError("No autorizado", 401);
+    }
+
+    const accessToken = authorization.replace("Bearer ", "");
 
     const {
-      data: userData,
-      error: userError,
-    } = await supabase.auth.getUser(accessToken);
+      data: { user },
+      error: authError,
+    } = await supabaseAdmin.auth.getUser(accessToken);
 
-    console.log(
-      "Resultado getUser:",
-      userData?.user
-        ? "USUARIO ENCONTRADO"
-        : "SIN USUARIO"
-    );
+    if (authError || !user) {
+      return respuestaError("Sesión no válida", 401);
+    }
 
-    if (userError) {
-      console.error(
-        "ERROR getUser:",
-        userError
-      );
+    const { data: admin, error: adminError } =
+      await supabaseAdmin
+        .from("profiles")
+        .select("id, role")
+        .eq("id", user.id)
+        .single();
 
-      return NextResponse.json(
-        {
-          error:
-            "La sesión de Supabase no es válida o ha expirado.",
-          detalle: userError.message,
-        },
-        { status: 401 }
+    if (adminError || admin?.role !== "admin") {
+      return respuestaError(
+        "No tienes permisos para realizar esta acción",
+        403
       );
     }
 
-    const user = userData.user;
-
-    if (!user) {
-      return NextResponse.json(
-        {
-          error:
-            "No se pudo identificar al usuario.",
-        },
-        { status: 401 }
-      );
-    }
-
-    console.log(
-      "Usuario autenticado:",
-      user.email
-    );
-
-    // =====================================================
-    // 4. COMPROBAR PERFIL ADMIN
-    // =====================================================
-
-    const {
-      data: perfil,
-      error: perfilError,
-    } = await supabase
-      .from("profiles")
-      .select("id, role")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    console.log(
-      "Perfil:",
-      perfil
-    );
-
-    if (perfilError) {
-      console.error(
-        "ERROR BUSCANDO PERFIL:",
-        perfilError
-      );
-
-      return NextResponse.json(
-        {
-          error:
-            "No se pudo comprobar el perfil del usuario.",
-          detalle: perfilError.message,
-        },
-        { status: 500 }
-      );
-    }
-
-    if (!perfil) {
-      return NextResponse.json(
-        {
-          error:
-            "No existe un perfil para este usuario.",
-        },
-        { status: 403 }
-      );
-    }
-
-    if (perfil.role !== "admin") {
-      console.error(
-        "USUARIO NO ES ADMIN:",
-        perfil.role
-      );
-
-      return NextResponse.json(
-        {
-          error:
-            "No tienes permisos para asignar cursos.",
-        },
-        { status: 403 }
-      );
-    }
-
-    console.log("ADMINISTRADOR CONFIRMADO");
-
-    // =====================================================
-    // 5. LEER DATOS DEL FORMULARIO
-    // =====================================================
-
+    // Recibir datos
     const body = await req.json();
 
-    console.log(
-      "Datos recibidos:",
-      body
-    );
+    const user_id = String(body.user_id || "").trim();
+    const curso = String(body.curso || "").trim();
+    const classroom_url = String(body.classroom_url || "").trim();
 
-    const {
-      user_id,
-      curso,
-      classroom_url,
-    } = body;
-
-    if (!user_id) {
-      return NextResponse.json(
-        {
-          error:
-            "Falta seleccionar el alumno.",
-        },
-        { status: 400 }
+    if (!user_id || !curso) {
+      return respuestaError(
+        "Debes seleccionar un alumno y un curso"
       );
     }
 
-    if (!curso) {
-      return NextResponse.json(
-        {
-          error:
-            "Falta seleccionar el curso.",
-        },
-        { status: 400 }
+    // Classroom es opcional.
+    // Si se introduce un enlace, debe ser HTTPS y pertenecer a Google Classroom.
+    if (classroom_url) {
+      try {
+        const url = new URL(classroom_url);
+
+        if (
+          url.protocol !== "https:" ||
+          !(
+            url.hostname === "classroom.google.com" ||
+            url.hostname.endsWith(".classroom.google.com")
+          )
+        ) {
+          return respuestaError(
+            "Introduce un enlace HTTPS válido de Google Classroom",
+            400
+          );
+        }
+      } catch {
+        return respuestaError(
+          "El enlace de Classroom no tiene un formato válido",
+          400
+        );
+      }
+    }
+
+    // Comprobar que el usuario seleccionado es alumno
+    const { data: alumno, error: alumnoError } =
+      await supabaseAdmin
+        .from("profiles")
+        .select("id, nombre, email, role")
+        .eq("id", user_id)
+        .single();
+
+    if (alumnoError || !alumno || alumno.role !== "alumno") {
+      return respuestaError(
+        "El alumno seleccionado no existe o no es válido",
+        404
       );
     }
 
-    // =====================================================
-    // 6. COMPROBAR SI YA EXISTE
-    // =====================================================
+    // Buscar curso
+    const { data: cursoData, error: cursoError } =
+      await supabaseAdmin
+        .from("courses")
+        .select("id, title")
+        .eq("title", curso)
+        .single();
 
-    const {
-      data: existente,
-      error: existenteError,
-    } = await supabase
-      .from("cursos_comprados")
-      .select("id")
-      .eq("user_id", user_id)
-      .eq("curso", curso)
-      .maybeSingle();
-
-    if (existenteError) {
-      console.error(
-        "ERROR COMPROBANDO CURSO EXISTENTE:",
-        existenteError
-      );
-
-      return NextResponse.json(
-        {
-          error:
-            "Error comprobando si el alumno ya tiene este curso.",
-          detalle:
-            existenteError.message,
-        },
-        { status: 500 }
+    if (cursoError || !cursoData) {
+      return respuestaError(
+        "No se ha encontrado el curso seleccionado",
+        404,
+        cursoError?.message
       );
     }
 
-    if (existente) {
-      return NextResponse.json(
-        {
-          error:
-            "Este alumno ya tiene este curso asignado.",
-        },
-        { status: 400 }
+    // Buscar compra existente del alumno
+    const { data: compraExistente, error: compraSearchError } =
+      await supabaseAdmin
+        .from("cursos_comprados")
+        .select("id, classroom_url")
+        .eq("user_id", user_id)
+        .eq("curso", curso)
+        .maybeSingle();
+
+    if (compraSearchError) {
+      return respuestaError(
+        "Error buscando la compra del curso",
+        500,
+        compraSearchError.message
       );
     }
 
-    // =====================================================
-    // 7. INSERTAR CURSO
-    // =====================================================
+    // Crear o actualizar compra
+    if (compraExistente) {
+      compraId = compraExistente.id;
 
-    const {
-      data: nuevoCurso,
-      error: insertError,
-    } = await supabase
-      .from("cursos_comprados")
-      .insert({
-        user_id: user_id,
-        curso: curso,
-        classroom_url:
-          classroom_url?.trim() || null,
-      })
-      .select()
-      .single();
+      const datosActualizacion: Record<string, any> = {};
 
-    if (insertError) {
-      console.error(
-        "ERROR INSERTANDO CURSO:",
-        insertError
-      );
+      if (classroom_url) {
+        datosActualizacion.classroom_url = classroom_url;
+      }
 
-      return NextResponse.json(
-        {
-          error:
-            "No se pudo asignar el curso.",
-          detalle:
-            insertError.message,
-          codigo:
-            insertError.code,
-        },
-        { status: 500 }
+      if (Object.keys(datosActualizacion).length > 0) {
+        const { error: updateCompraError } =
+          await supabaseAdmin
+            .from("cursos_comprados")
+            .update(datosActualizacion)
+            .eq("id", compraId);
+
+        if (updateCompraError) {
+          return respuestaError(
+            "No se ha podido actualizar la compra",
+            500,
+            updateCompraError.message
+          );
+        }
+      }
+    } else {
+      const { data: nuevaCompra, error: createCompraError } =
+        await supabaseAdmin
+          .from("cursos_comprados")
+          .insert({
+            user_id,
+            curso,
+            classroom_url: classroom_url || null,
+          })
+          .select("id")
+          .single();
+
+      if (createCompraError || !nuevaCompra) {
+        return respuestaError(
+          "No se ha podido registrar la compra del curso",
+          500,
+          createCompraError?.message
+        );
+      }
+
+      compraId = nuevaCompra.id;
+      compraCreada = true;
+    }
+
+    // Buscar matrícula más reciente
+    const { data: matricula, error: matriculaError } =
+      await supabaseAdmin
+        .from("enrollments")
+        .select("id, purchase_id, status")
+        .eq("user_id", user_id)
+        .eq("course_id", cursoData.id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+    if (matriculaError) {
+      if (compraCreada && compraId) {
+        await supabaseAdmin
+          .from("cursos_comprados")
+          .delete()
+          .eq("id", compraId);
+      }
+
+      return respuestaError(
+        "Error comprobando la matrícula",
+        500,
+        matriculaError.message
       );
     }
 
-    // =====================================================
-    // 8. TODO CORRECTO
-    // =====================================================
+    const ahora = new Date().toISOString();
 
-    console.log(
-      "CURSO INSERTADO CORRECTAMENTE:",
-      nuevoCurso
-    );
+    // Si ya existe una matrícula activa, conservarla
+    if (matricula?.status === "active") {
+      const { error: updateMatriculaError } =
+        await supabaseAdmin
+          .from("enrollments")
+          .update({
+            purchase_id: compraId,
+          })
+          .eq("id", matricula.id);
+
+      if (updateMatriculaError) {
+        return respuestaError(
+          "No se ha podido vincular la matrícula con la compra",
+          500,
+          updateMatriculaError.message
+        );
+      }
+
+      return NextResponse.json({
+        success: true,
+        message: "El alumno ya tenía este curso activo. Se ha comprobado su vinculación.",
+        alumno_id: user_id,
+        curso_id: cursoData.id,
+        compra_id: compraId,
+        enrollment_created: false,
+        enrollment_reactivated: false,
+      });
+    }
+
+    // Reactivar matrícula anterior si existe
+    if (matricula) {
+      const { error: reactivarError } =
+        await supabaseAdmin
+          .from("enrollments")
+          .update({
+            purchase_id: compraId,
+            enrollment_type: "manual",
+            status: "active",
+            start_date: ahora,
+            end_date: null,
+          })
+          .eq("id", matricula.id);
+
+      if (reactivarError) {
+        return respuestaError(
+          "No se ha podido reactivar la matrícula",
+          500,
+          reactivarError.message
+        );
+      }
+
+      return NextResponse.json({
+        success: true,
+        message: "Matrícula reactivada correctamente",
+        alumno_id: user_id,
+        curso_id: cursoData.id,
+        compra_id: compraId,
+        enrollment_created: false,
+        enrollment_reactivated: true,
+      });
+    }
+
+    // Crear matrícula nueva
+    const { data: nuevaMatricula, error: crearMatriculaError } =
+      await supabaseAdmin
+        .from("enrollments")
+        .insert({
+          user_id,
+          course_id: cursoData.id,
+          purchase_id: compraId,
+          enrollment_type: "manual",
+          status: "active",
+          start_date: ahora,
+          end_date: null,
+        })
+        .select("id")
+        .single();
+
+    if (crearMatriculaError || !nuevaMatricula) {
+      if (compraCreada && compraId) {
+        await supabaseAdmin
+          .from("cursos_comprados")
+          .delete()
+          .eq("id", compraId);
+      }
+
+      return respuestaError(
+        "No se ha podido crear la matrícula",
+        500,
+        crearMatriculaError?.message
+      );
+    }
 
     return NextResponse.json({
       success: true,
-      message:
-        "Curso asignado correctamente.",
-      curso: nuevoCurso,
+      message: "Curso asignado y matrícula creada correctamente",
+      alumno_id: user_id,
+      curso_id: cursoData.id,
+      compra_id: compraId,
+      enrollment_created: true,
+      enrollment_reactivated: false,
     });
-
   } catch (error: any) {
-    console.error(
-      "======================================"
-    );
+    console.error("ERROR ASIGNANDO CURSO:", error);
 
-    console.error(
-      "ERROR INTERNO API:"
-    );
-
-    console.error(error);
-
-    console.error(
-      "======================================"
-    );
-
-    return NextResponse.json(
-      {
-        error:
-          "Error interno del servidor.",
-        detalle:
-          error?.message ||
-          String(error),
-      },
-      { status: 500 }
+    return respuestaError(
+      "Error interno al asignar el curso",
+      500,
+      error?.message || "Error desconocido"
     );
   }
 }

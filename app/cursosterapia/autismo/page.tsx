@@ -4,7 +4,11 @@ import ContactForm from "./contactForm";
 
 export default function Cursos() {
 
-  const comprarCurso = async (modalidad: "estandar" | "premium") => {
+ const comprarCurso = async (
+    curso: string,
+    modalidad: "estandar" | "premium"
+    
+  ) => {
 
     const respuesta = await fetch("/api/create-checkout-session", {
       method: "POST",
@@ -12,10 +16,11 @@ export default function Cursos() {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        curso: "familias-autismo",
+        curso,
         modalidad,
       }),
     });
+
 
 
     const data = await respuesta.json();
@@ -147,7 +152,7 @@ export default function Cursos() {
 
 
             <button
-              onClick={() => comprarCurso("estandar")}
+              onClick={() => comprarCurso("familias-autismo", "estandar")}
               className="bg-green-600 hover:bg-green-700 text-white px-5 py-3 rounded-lg font-semibold transition"
             >
               💳 Comprar Estándar
@@ -157,7 +162,7 @@ export default function Cursos() {
 
 
             <button
-              onClick={() => comprarCurso("premium")}
+              onClick={() => comprarCurso("familias-autismo", "premium")}
               className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-lg font-semibold transition"
             >
               ⭐ Comprar Premium

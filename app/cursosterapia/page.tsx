@@ -1,27 +1,98 @@
+
 import Link from "next/link";
 import Image from "next/image";
 import { supabase } from "@/lib/supabase";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
+export const fetchCache = "force-no-store";
+
 export const metadata = {
   title: "Cursos de Terapia Ocupacional | Mente Abierta",
   description:
     "Cursos online de Terapia Ocupacional sobre demencias, neurodesarrollo, necesidades educativas y rehabilitación, dirigidos a familias y profesionales.",
 };
+
+type Curso = {
+  id: string;
+  titulo: string;
+  descripcion: string | null;
+  imagen: string | null;
+  video: string | null;
+  classroom_url: string | null;
+  origen: "antiguo" | "admin";
+};
+
 export default async function CursosTerapia() {
-
-  const { data: cursosAdmin } = await supabase
+  // 1. CURSOS ANTIGUOS PUBLICADOS
+  const antiguos = await supabase
     .from("cursosterapia")
-    .select("*");
+    .select("*")
+    .eq("publicado", true)
+    .order("created_at", { ascending: false });
 
+  // 2. CURSOS NUEVOS CREADOS DESDE ADMIN Y PUBLICADOS
+  const nuevos = await supabase
+    .from("courses")
+    .select("*")
+    .eq("creado_desde_admin", true)
+    .eq("category", "terapia")
+    .eq("status", "published")
+    .order("created_at", { ascending: false });
+
+  if (antiguos.error) {
+    console.error("Error cargando cursos antiguos:", antiguos.error);
+  }
+
+  if (nuevos.error) {
+    console.error("Error cargando cursos nuevos:", nuevos.error);
+  }
+
+  // 3. UNIFICAR CURSOS ANTIGUOS
+  const cursosAntiguos: Curso[] = (antiguos.data ?? []).map((c: any) => ({
+    id: String(c.id),
+    titulo: c.titulo ?? "Curso sin título",
+    descripcion: c.descripcion ?? null,
+    imagen: c.imagen ?? null,
+    video: c.video ?? null,
+    classroom_url: c.classroom_url ?? null,
+    origen: "antiguo",
+  }));
+
+  // 4. UNIFICAR CURSOS DEL ADMINISTRADOR
+  const cursosNuevos: Curso[] = (nuevos.data ?? []).map((c: any) => ({
+    id: String(c.id),
+    titulo: c.title ?? "Curso sin título",
+    descripcion: c.description ?? null,
+    imagen: c.image_url ?? null,
+    video: null,
+    classroom_url: c.classroom_url ?? null,
+    origen: "admin",
+  }));
+
+  // 5. COMBINAR Y ORDENAR POR FECHA
+  const cursos: Curso[] = [
+    ...cursosAntiguos,
+    ...cursosNuevos,
+  ].sort((a, b) => {
+    const cursoA = a.origen === "antiguo"
+      ? antiguos.data?.find((c: any) => String(c.id) === a.id)?.created_at
+      : nuevos.data?.find((c: any) => String(c.id) === a.id)?.created_at;
+
+    const cursoB = b.origen === "antiguo"
+      ? antiguos.data?.find((c: any) => String(c.id) === b.id)?.created_at
+      : nuevos.data?.find((c: any) => String(c.id) === b.id)?.created_at;
+
+    return new Date(cursoB ?? 0).getTime() -
+      new Date(cursoA ?? 0).getTime();
+  });
 
   return (
-
     <main className="max-w-7xl mx-auto px-6 py-8">
-
 
       <h1 className="text-4xl font-bold text-center text-blue-900 mb-4">
         Cursos de Terapia Ocupacional
       </h1>
-
 
       <p className="text-center text-gray-700 text-lg max-w-3xl mx-auto mb-10">
         Formación online dirigida a familiares, profesionales y cualquier
@@ -29,292 +100,171 @@ export default async function CursosTerapia() {
         autonomía. Aprende a tu ritmo con acceso permanente al contenido.
       </p>
 
-
+      {/* CURSOS DESTACADOS */}
 
       <h2 className="text-3xl font-bold text-blue-900 mb-8">
         Cursos destacados
       </h2>
 
-
-
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-
-
 
         <Link
           href="/cursosterapia/demencias"
           className="curso bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden hover:-translate-y-1 transition"
         >
-
-          <div className="h-48 bg-blue-50 flex items-center justify-center text-7xl">
-            <Image
-  src="/demencias.jpeg"
-  alt="Curso de Alzheimer y otras demencias"
-  width={600}
-  height={300}
-  className="w-full h-48 object-cover"
-/>
-          </div>
-
-
-
-
+          <Image
+            src="/demencias.jpeg"
+            alt="Curso de Alzheimer y otras demencias"
+            width={600}
+            height={300}
+            className="w-full h-48 object-cover"
+          />
           <div className="p-6">
-
             <h2 className="text-2xl font-bold text-blue-900 mb-4">
               🧠 Alzheimer y otras demencias
             </h2>
-
-
-            <p className="text-gray-700">
-              ✔ Formación para familiares.
-            </p>
-
-            <p className="text-gray-700">
-              ✔ Formación para profesionales.
-            </p>
-
-
+            <p className="text-gray-700">✔ Formación para familiares.</p>
+            <p className="text-gray-700">✔ Formación para profesionales.</p>
             <p className="text-blue-700 font-semibold mt-4">
               Ver programa y precios →
             </p>
-
           </div>
-
         </Link>
-
-
-
 
         <Link
           href="/cursosterapia/autismo"
           className="curso bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden hover:-translate-y-1 transition"
         >
-
-          <div className="h-48 bg-blue-50 flex items-center justify-center text-7xl">
-            <Image
-  src="/autismo.jpeg"
-  alt="Curso de Autismo"
-  width={600}
-  height={300}
-  className="w-full h-48 object-cover"
-/>
-          </div>
-
-
+          <Image
+            src="/autismo.jpeg"
+            alt="Curso de Autismo"
+            width={600}
+            height={300}
+            className="w-full h-48 object-cover"
+          />
           <div className="p-6">
-
-
             <h2 className="text-2xl font-bold text-blue-900 mb-4">
               🧩 Autismo
             </h2>
-
-
-            <p className="text-gray-700">
-              ✔ Procesamiento sensorial.
-            </p>
-
-            <p className="text-gray-700">
-              ✔ Actividades de la vida diaria.
-            </p>
-
-            <p className="text-gray-700">
-              ✔ Estrategias de intervención.
-            </p>
-
-
+            <p className="text-gray-700">✔ Procesamiento sensorial.</p>
+            <p className="text-gray-700">✔ Actividades de la vida diaria.</p>
+            <p className="text-gray-700">✔ Estrategias de intervención.</p>
             <p className="text-blue-700 font-semibold mt-4">
               Ver programa y precios →
             </p>
-
-
           </div>
-
-
         </Link>
-
-
-
-
 
         <Link
           href="/cursosterapia/escuela-espalda"
           className="curso bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden hover:-translate-y-1 transition"
         >
-
-
-          <div className="h-48 bg-blue-50 flex items-center justify-center text-7xl">
-            <Image
-  src="/bienestar.jpeg"
-  alt="Curso de Bienestar y Prevención"
-  width={600}
-  height={300}
-  className="w-full h-48 object-cover"
-/>
-          </div>
-
-
-
+          <Image
+            src="/bienestar.jpeg"
+            alt="Curso de Bienestar y Prevención"
+            width={600}
+            height={300}
+            className="w-full h-48 object-cover"
+          />
           <div className="p-6">
-
-
             <h2 className="text-2xl font-bold text-blue-900 mb-4">
               🦴 Bienestar y prevención
             </h2>
-
-
-            <p className="text-gray-700">
-              ✔ Escuela de espalda.
-            </p>
-
-
+            <p className="text-gray-700">✔ Escuela de espalda.</p>
             <p className="text-gray-700">
               ✔ Prevención del dolor y mejora de la movilidad.
             </p>
-
-
             <p className="text-gray-700">
               ✔ Ergonomía y hábitos saludables.
             </p>
-
-
-
             <p className="text-blue-700 font-semibold mt-4">
               Ver programa y precios →
             </p>
-
-
           </div>
-
-
         </Link>
-
 
       </div>
 
+      <div className="my-16 border-t" />
 
+      {/* TODOS LOS CURSOS ANTIGUOS Y NUEVOS */}
 
-
-
-      <div className="my-16 border-t"></div>
-
-
-
-
-
-      <h2 className="text-3xl font-bold text-blue-900 mb-8">
-        Más cursos
+      <h2 className="text-3xl font-bold text-blue-900 mb-3">
+        Más cursos de Terapia Ocupacional
       </h2>
 
+      <p className="text-gray-600 mb-8">
+        Consulta nuestra formación disponible.
+      </p>
 
-
-
-
-      {!cursosAdmin || cursosAdmin.length === 0 ? (
-
-
+      {cursos.length === 0 ? (
         <div className="curso bg-white rounded-3xl shadow-xl border border-gray-100 text-center p-8">
-
-
           <h3 className="text-2xl font-bold text-blue-900 mb-3">
             Próximamente
           </h3>
-
-
           <p className="text-gray-600">
-            Estamos preparando nuevos cursos de formación. Muy pronto estarán
-            disponibles.
+            Estamos preparando nuevos cursos de formación.
           </p>
-
-
         </div>
-
-
-
       ) : (
-
-
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-
-
-          {cursosAdmin.map((curso) => (
-
-
-            <div
-              key={curso.id}
-              className="curso bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden hover:-translate-y-1 transition"
+          {cursos.map((curso) => (
+            <article
+              key={`${curso.origen}-${curso.id}`}
+              className="curso bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden hover:-translate-y-1 transition flex flex-col"
             >
-
-
-              {curso.imagen && (
-
+              {curso.imagen ? (
                 <Image
                   src={curso.imagen}
                   alt={curso.titulo}
-                  width={500}
+                  width={600}
                   height={300}
                   className="w-full h-56 object-cover"
                 />
-
+              ) : (
+                <div className="h-56 bg-blue-50 flex items-center justify-center text-6xl">
+                  🧠
+                </div>
               )}
 
-
-
-              <div className="p-6">
-
-
+              <div className="p-6 flex flex-col flex-1">
                 <h2 className="text-2xl font-bold text-blue-900 mb-3">
                   {curso.titulo}
                 </h2>
 
-
-
-                <p className="text-gray-700 mb-4">
-                  {curso.descripcion}
-                </p>
-
-
-
-                {curso.precio && (
-
-                  <p className="text-2xl font-bold text-green-700 mb-5">
-                    {curso.precio} €
+                {curso.descripcion && (
+                  <p className="text-gray-700 mb-4 whitespace-pre-line">
+                    {curso.descripcion}
                   </p>
-
                 )}
-
-
 
                 {curso.video && (
-
-                  <Link
+                  <a
                     href={curso.video}
-                    className="inline-block bg-blue-700 hover:bg-blue-800 text-white px-6 py-3 rounded-xl font-semibold transition"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block text-blue-700 font-semibold mt-auto"
                   >
-                    Ver curso
-                  </Link>
-
+                    Ver curso →
+                  </a>
                 )}
 
-
-
+                {curso.classroom_url && (
+                  <a
+                    href={curso.classroom_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block text-blue-700 font-semibold mt-3"
+                  >
+                    Acceder al aula →
+                  </a>
+                )}
               </div>
-
-
-            </div>
-
-
+            </article>
           ))}
-
-
         </div>
-
-
       )}
 
-
     </main>
-
   );
-
 }

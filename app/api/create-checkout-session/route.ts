@@ -1,220 +1,304 @@
+
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { createClient } from "@/lib/server";
 
+type Modalidad = "estandar" | "premium" | "unico" | "mensual";
+
+type PrecioAntiguo = Partial<Record<Modalidad, string>>;
+
+// PRECIOS DE LOS CURSOS ANTIGUOS
+const preciosAntiguos: Record<string, PrecioAntiguo> = {
+
+  // AUTISMO
+  "familias-autismo": {
+    estandar: "price_1U0Ma8GwdiBdCmqJUum7roiD",
+    premium: "price_1U0Mb1GwdiBdCmqJlvx2Onic",
+  },
+
+  // DEMENCIA FAMILIARES
+  "familias-demencia": {
+    estandar: "price_1U0MnjGwdiBdCmqJkEX9zDvS",
+    premium: "price_1U0MoBGwdiBdCmqJ1g5PUQoh",
+  },
+
+  // DEMENCIA PROFESIONALES
+  "profesionales-demencia": {
+    estandar: "price_1U0MpnGwdiBdCmqJjVVorAMZ",
+    premium: "price_1U0MqAGwdiBdCmqJs3SzGvv0",
+  },
+
+  // ESCUELA DE ESPALDA
+  "escuela de espalda": {
+    estandar: "price_1U0MonGwdiBdCmqJ2USEx9rp",
+    premium: "price_1U0MpCGwdiBdCmqJYUoMzkGM",
+  },
+
+  // ERGONOMÍA
+  ergonomia: {
+    estandar: "price_1UgU5XGwdiBdCmqJtMOkmbc5",
+    premium: "price_1UgU5XGwdiBdCmqJzeBZJED1",
+  },
+
+  // CURSOS CON PRECIO ÚNICO O MENSUAL
+  "mayores25-troncales": {
+    mensual: "price_1U0VP3GwdiBdCmqJt37Yzo75",
+  },
+
+  "mayores25-especificas": {
+    mensual: "price_1U0ihDGwdiBdCmqJjxeBFbRK",
+  },
+
+  "quimica-mayores25": {
+    unico: "price_1U0ijKGwdiBdCmqJv9Jyb0F4",
+  },
+
+  "quimica-selectividad": {
+    unico: "price_1U0VKUGwdiBdCmqJErpbTOwF",
+  },
+
+  "matematicas-selectividad": {
+    unico: "price_1U0VKyGwdiBdCmqJVfYrCLPe",
+  },
+
+  "matematicas-bachillerato": {
+    mensual: "price_1U0VLsGwdiBdCmqJQUK7jNF1",
+  },
+
+  "quimica-bachillerato": {
+    mensual: "price_1U0id0GwdiBdCmqJ4N2kzf9M",
+  },
+
+  "farmacia-uned": {
+    mensual: "price_1U995GGwdiBdCmqJoyiTy28v",
+  },
+
+  "quimica-uned": {
+    mensual: "price_1U994rGwdiBdCmqJVorHY8a8",
+  },
+};
+
+
 export async function POST(req: Request) {
+
   try {
-    // ==========================================
-    // STRIPE
-    // ==========================================
 
     const secretKey = process.env.STRIPE_SECRET_KEY;
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 
     if (!secretKey) {
       return NextResponse.json(
-        {
-          error: "STRIPE_SECRET_KEY no está configurada.",
-        },
+        { error: "STRIPE_SECRET_KEY no está configurada." },
+        { status: 500 }
+      );
+    }
+
+    if (!siteUrl) {
+      return NextResponse.json(
+        { error: "NEXT_PUBLIC_SITE_URL no está configurada." },
         { status: 500 }
       );
     }
 
     const stripe = new Stripe(secretKey);
 
-    // ==========================================
-    // SUPABASE
-    // ==========================================
-
+    // COMPROBAR USUARIO
     const supabase = await createClient();
 
     const {
       data: { user },
+      error: authError,
     } = await supabase.auth.getUser();
 
-    if (!user) {
+    if (authError || !user) {
       return NextResponse.json(
-        {
-          error: "Debes iniciar sesión para comprar.",
-        },
+        { error: "Debes iniciar sesión para comprar." },
         { status: 401 }
       );
     }
 
-    // ==========================================
-    // DATOS DE LA COMPRA
-    // ==========================================
+    // DATOS RECIBIDOS
+    const body = await req.json();
 
-    const { curso, modalidad } = await req.json();
+    const curso = body.curso;
+    const modalidadRecibida = body.modalidad;
+
+    if (!curso || typeof curso !== "string") {
+      return NextResponse.json(
+        { error: "Curso no válido." },
+        { status: 400 }
+      );
+    }
+
+    const modalidadesValidas: Modalidad[] = [
+      "estandar",
+      "premium",
+      "unico",
+      "mensual",
+    ];
+
+    if (!modalidadesValidas.includes(modalidadRecibida)) {
+      return NextResponse.json(
+        { error: "Modalidad no válida." },
+        { status: 400 }
+      );
+    }
+
+    const modalidad: Modalidad = modalidadRecibida;
 
     console.log("========== CREANDO CHECKOUT ==========");
     console.log("Usuario:", user.id);
     console.log("Curso:", curso);
     console.log("Modalidad:", modalidad);
 
-    // ==========================================
-    // PRECIO STRIPE
-    // ==========================================
+    let priceId: string | null = null;
 
-    let priceId = "";
     let mode: "payment" | "subscription" = "payment";
 
-    // ==========================================
-    // FAMILIAS AUTISMO
-    // ==========================================
+    let courseId = "";
 
-    if (curso === "familias-autismo") {
-      if (modalidad === "estandar") {
-        priceId = "price_1U0Ma8GwdiBdCmqJUum7roiD";
-      } else if (modalidad === "premium") {
-        priceId = "price_1U0Mb1GwdiBdCmqJlvx2Onic";
+    // ------------------------------------------------
+    // 1. PRIMERO BUSCAMOS LOS CURSOS ANTIGUOS
+    // ------------------------------------------------
+
+    const preciosAntiguosCurso = preciosAntiguos[curso];
+
+    if (preciosAntiguosCurso) {
+
+      priceId = preciosAntiguosCurso[modalidad] ?? null;
+
+      if (modalidad === "mensual") {
+        mode = "subscription";
       }
-    }
 
-    // ==========================================
-    // FAMILIAS DEMENCIA
-    // ==========================================
+      console.log("Curso antiguo encontrado:", curso);
+      console.log("Precio:", priceId);
 
-    else if (curso === "familias-demencia") {
-      if (modalidad === "estandar") {
-        priceId = "price_1U0MnjGwdiBdCmqJkEX9zDvS";
-      } else if (modalidad === "premium") {
-        priceId = "price_1U0MoBGwdiBdCmqJ1g5PUQoh";
+    } else {
+
+      // ----------------------------------------------
+      // 2. SI NO ES ANTIGUO, BUSCAMOS EN EL PANEL
+      // ----------------------------------------------
+
+      const { data: course, error: courseError } = await supabase
+        .from("courses")
+        .select(`
+          id,
+          title,
+          slug,
+          status,
+          stripe_price_id_unico,
+          stripe_price_id_mensual,
+          stripe_price_id_estandar,
+          stripe_price_id_premium
+        `)
+        .eq("stripe_course_key", curso)
+        .maybeSingle();
+
+      if (courseError) {
+
+        console.error(
+          "ERROR REAL DE SUPABASE:",
+          courseError
+        );
+
+        return NextResponse.json(
+          {
+            error: "Error buscando el curso en Supabase.",
+            detalle: courseError.message,
+            codigo: courseError.code,
+          },
+          { status: 500 }
+        );
       }
-    }
 
-    // ==========================================
-    // PROFESIONALES DEMENCIA
-    // ==========================================
-
-    else if (curso === "profesionales-demencia") {
-      if (modalidad === "estandar") {
-        priceId = "price_1U0MpnGwdiBdCmqJjVVorAMZ";
-      } else if (modalidad === "premium") {
-        priceId = "price_1U0MqAGwdiBdCmqJs3SzGvv0";
+      if (!course) {
+        return NextResponse.json(
+          { error: "No se encuentra el curso." },
+          { status: 404 }
+        );
       }
-    }
 
-    // ==========================================
-    // ESCUELA DE ESPALDA
-    // ==========================================
-
-    else if (curso === "escuela de espalda") {
-      if (modalidad === "estandar") {
-        priceId = "price_1U0MonGwdiBdCmqJ2USEx9rp";
-      } else if (modalidad === "premium") {
-        priceId = "price_1U0MpCGwdiBdCmqJYUoMzkGM";
+      if (course.status !== "published") {
+        return NextResponse.json(
+          { error: "Este curso no está publicado." },
+          { status: 400 }
+        );
       }
-    }
 
+      courseId = course.id;
 
-    // ==========================================
-    // ERGONOMÍA Y HÁBITOS POSTURALES SALUDABLES
-    // ==========================================
+      const precios: Record<Modalidad, string | null> = {
+        unico: course.stripe_price_id_unico,
+        mensual: course.stripe_price_id_mensual,
+        estandar: course.stripe_price_id_estandar,
+        premium: course.stripe_price_id_premium,
+      };
 
-    else if (curso === "ergonomia") {
-      if (modalidad === "estandar") {
-        priceId = "price_1UgU5XGwdiBdCmqJtMOkmbc5";
-      } else if (modalidad === "premium") {
-        priceId = "price_1UgU5XGwdiBdCmqJzeBZJED1";
+      priceId = precios[modalidad];
+
+      if (modalidad === "mensual") {
+        mode = "subscription";
       }
+
+      console.log("Curso nuevo encontrado:", course.title);
     }
 
-
-    // ==========================================
-    // MAYORES 25 - TRONCALES
-    // ==========================================
-
-    else if (curso === "mayores25-troncales") {
-      priceId = "price_1U0VP3GwdiBdCmqJt37Yzo75";
-      mode = "subscription";
-    }
-
-    // ==========================================
-    // MAYORES 25 - ESPECÍFICAS
-    // ==========================================
-
-    else if (curso === "mayores25-especificas") {
-      priceId = "price_1U0ihDGwdiBdCmqJjxeBFbRK";
-      mode = "subscription";
-    }
-
-    // ==========================================
-    // QUÍMICA MAYORES 25
-    // ==========================================
-
-    else if (curso === "quimica-mayores25") {
-      priceId = "price_1U0ijKGwdiBdCmqJv9Jyb0F4";
-    }
-
-    // ==========================================
-    // QUÍMICA SELECTIVIDAD
-    // ==========================================
-
-    else if (curso === "quimica-selectividad") {
-      priceId = "price_1U0VKUGwdiBdCmqJErpbTOwF";
-    }
-
-    // ==========================================
-    // MATEMÁTICAS SELECTIVIDAD
-    // ==========================================
-
-    else if (curso === "matematicas-selectividad") {
-      priceId = "price_1U0VKyGwdiBdCmqJVfYrCLPe";
-    }
-
-    // ==========================================
-    // MATEMÁTICAS BACHILLERATO
-    // ==========================================
-
-    else if (curso === "matematicas-bachillerato") {
-      priceId = "price_1U0VLsGwdiBdCmqJQUK7jNF1";
-      mode = "subscription";
-    }
-
-    // ==========================================
-    // QUÍMICA BACHILLERATO
-    // ==========================================
-
-    else if (curso === "quimica-bachillerato") {
-      priceId = "price_1U0id0GwdiBdCmqJ4N2kzf9M";
-      mode = "subscription";
-    }
-
-    // ==========================================
-    // FARMACIA UNED
-    // ==========================================
-
-    else if (curso === "farmacia-uned") {
-      priceId = "price_1U995GGwdiBdCmqJoyiTy28v";
-      mode = "subscription";
-    }
-
-    // ==========================================
-    // QUIMICA UNED
-    // ==========================================
-
-    else if (curso === "quimica-uned") {
-      priceId = "price_1U994rGwdiBdCmqJVorHY8a8";
-      mode = "subscription";
-    }
-    // ==========================================
-    // COMPROBAR PRECIO
-    // ==========================================
+    // ------------------------------------------------
+    // 3. COMPROBAR PRECIO
+    // ------------------------------------------------
 
     if (!priceId) {
       return NextResponse.json(
         {
-          error: "Curso o modalidad no válidos.",
+          error: "No existe un precio de Stripe configurado para este curso y modalidad.",
+          curso,
+          modalidad,
         },
         { status: 400 }
       );
     }
 
-    // ==========================================
-    // CREAR CHECKOUT STRIPE
-    // ==========================================
+    // ------------------------------------------------
+    // 4. VERIFICAR PRECIO EN STRIPE
+    // ------------------------------------------------
+
+    const stripePrice = await stripe.prices.retrieve(priceId);
+
+    if (!stripePrice.active) {
+      return NextResponse.json(
+        { error: "El precio de Stripe está desactivado." },
+        { status: 400 }
+      );
+    }
+
+    if (
+      (mode === "subscription" && stripePrice.type !== "recurring") ||
+      (mode === "payment" && stripePrice.type !== "one_time")
+    ) {
+      return NextResponse.json(
+        { error: "El tipo de precio no coincide con la modalidad." },
+        { status: 400 }
+      );
+    }
+
+    // ------------------------------------------------
+    // 5. METADATA
+    // ------------------------------------------------
+
+    const metadata = {
+      userId: user.id,
+      curso,
+      modalidad,
+      courseId,
+    };
+
+    // ------------------------------------------------
+    // 6. CREAR CHECKOUT
+    // ------------------------------------------------
 
     const session = await stripe.checkout.sessions.create({
+
       mode,
 
       line_items: [
@@ -224,49 +308,40 @@ export async function POST(req: Request) {
         },
       ],
 
-      // ========================================
-      // DATOS QUE RECIBIRÁ EL WEBHOOK
-      // ========================================
+      metadata,
 
-      metadata: {
-        userId: user.id,
-        curso: curso,
-        modalidad: modalidad || "",
-      },
+      ...(mode === "subscription"
+        ? {
+            subscription_data: {
+              metadata,
+            },
+          }
+        : {}),
 
-      success_url: `${process.env.NEXT_PUBLIC_SITE_URL}/pago-correcto`,
+      success_url: `${siteUrl}/pago-correcto`,
+      cancel_url: `${siteUrl}/pago-cancelado`,
 
-      cancel_url: `${process.env.NEXT_PUBLIC_SITE_URL}/pago-cancelado`,
     });
 
-    console.log(
-      "✅ Checkout creado:",
-      session.id
-    );
-
-    console.log(
-      "Metadata enviada a Stripe:",
-      session.metadata
-    );
+    console.log("Checkout creado:", session.id);
 
     return NextResponse.json({
       url: session.url,
     });
 
-  } catch (error: any) {
-    console.error(
-      "===== ERROR STRIPE ====="
-    );
+  } catch (error: unknown) {
 
-    console.error(error);
+    console.error("ERROR STRIPE:", error);
 
     return NextResponse.json(
       {
         error:
-          error?.message ||
-          "Error creando el pago.",
+          error instanceof Error
+            ? error.message
+            : "Error creando el pago.",
       },
       { status: 500 }
     );
+
   }
 }

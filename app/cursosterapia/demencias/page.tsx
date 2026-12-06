@@ -12,6 +12,7 @@ export default function Cursos() {
   const comprarCurso = async (
     curso: string,
     modalidad: "estandar" | "premium"
+    
   ) => {
 
     const respuesta = await fetch("/api/create-checkout-session", {

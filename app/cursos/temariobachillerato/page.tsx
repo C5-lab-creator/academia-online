@@ -10,7 +10,10 @@ export default function Cursos() {
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ curso }),
+body: JSON.stringify({
+  curso,
+  modalidad: "mensual",
+}),
     });
 
     const data = await respuesta.json();
