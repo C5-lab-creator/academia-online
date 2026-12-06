@@ -281,11 +281,11 @@ export default async function Cursos() {
       {/* ================================== */}
 
       <h2 className="text-3xl font-bold text-blue-900 mb-3">
-        Cursos de Academia
+        Material y exámenes resueltos
       </h2>
 
       <p className="text-gray-600 mb-8">
-        Formación académica, ciencias y preparación universitaria.
+        Material y examenes resueltos para preparar tu formación académica, ciencias y preparación universitaria.
       </p>
 
       {cursosAcademia.length === 0 ? (
