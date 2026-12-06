@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useEffect, useState, useRef } from "react";
@@ -42,6 +43,17 @@ type Leccion = {
   is_published: boolean;
 };
 
+type Cuestionario = {
+  id: string;
+  course_id: string;
+  module_id: string | null;
+  title: string;
+  description: string | null;
+  passing_score: number;
+  max_attempts: number | null;
+  is_published: boolean;
+};
+
 type Modulo = {
   id: string;
   course_id: string;
@@ -49,6 +61,7 @@ type Modulo = {
   description: string | null;
   position: number;
   lessons: Leccion[];
+  quizzes: Cuestionario[];
 };
 
 type Curso = {
@@ -64,6 +77,7 @@ type Curso = {
   category: string | null;
   compra: CursoComprado | null;
   modules: Modulo[];
+  quizzes: Cuestionario[];
 };
 
 type Matricula = {
@@ -83,7 +97,7 @@ type ProgresoLeccion = {
   completed_at: string | null;
 };
 
-type EstadoSesion = "active" | "paused" | "completed";
+type EstadoActividad = "active" | "paused" | "completed";
 
 type SesionActividad = {
   id: string;
@@ -95,26 +109,16 @@ type SesionActividad = {
   last_seen_at: string;
   ended_at: string | null;
   active_seconds: number;
-  status: EstadoSesion;
-};
-
-type SesionCurso = {
-  id: string;
-  enrollment_id: string;
-  user_id: string;
-  course_id: string;
-  started_at: string;
-  ended_at: string | null;
-  duration_seconds: number;
-  last_activity_at: string;
-  status: "active" | "completed" | "interrupted";
+  status: EstadoActividad;
 };
 
 // ==========================================
-// UTILIDAD
+// UTILIDADES
 // ==========================================
 
-function normalizarNombreCurso(nombre: string | null | undefined) {
+function normalizarNombreCurso(
+  nombre: string | null | undefined
+) {
   return (nombre || "")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -190,16 +194,34 @@ export default function Alumno() {
 
   const tiempoAcumuladoRef = useRef(0);
 
-  const intervaloRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const intervaloRef =
+    useRef<ReturnType<typeof setInterval> | null>(null);
 
+  // Promesa para evitar escrituras simultáneas del cronómetro.
   const operacionSesionRef = useRef<Promise<void> | null>(null);
+
+  // Evita reanudaciones y pausas simultáneas.
+  const cambiandoEstadoRef = useRef(false);
+
+  // Evita operaciones después de desmontar el componente.
+  const montadoRef = useRef(true);
 
   // ==========================================
   // CARGAR AULA
   // ==========================================
 
   useEffect(() => {
-    cargarAula();
+    montadoRef.current = true;
+
+    void cargarAula();
+
+    return () => {
+      montadoRef.current = false;
+
+      if (intervaloRef.current) {
+        clearInterval(intervaloRef.current);
+      }
+    };
   }, []);
 
   // ==========================================
@@ -238,7 +260,10 @@ export default function Alumno() {
     ];
 
     eventos.forEach((evento) => {
-      document.addEventListener(evento, registrarInteraccion);
+      document.addEventListener(
+        evento,
+        registrarInteraccion
+      );
     });
 
     document.addEventListener(
@@ -252,7 +277,10 @@ export default function Alumno() {
 
     return () => {
       eventos.forEach((evento) => {
-        document.removeEventListener(evento, registrarInteraccion);
+        document.removeEventListener(
+          evento,
+          registrarInteraccion
+        );
       });
 
       document.removeEventListener(
@@ -263,14 +291,11 @@ export default function Alumno() {
       if (intervaloRef.current) {
         clearInterval(intervaloRef.current);
       }
-
-      // No hacemos actualizaciones asíncronas desde el cleanup.
-      // El cierre normal se realiza desde el botón de cerrar.
     };
   }, []);
 
   // ==========================================
-  // CARGAR AULA
+  // CARGAR DATOS DEL AULA
   // ==========================================
 
   async function cargarAula() {
@@ -284,8 +309,9 @@ export default function Alumno() {
       } = await supabase.auth.getUser();
 
       if (authError || !user) {
-        setError("Debes iniciar sesión para acceder al aula.");
-        return;
+        throw new Error(
+          "Debes iniciar sesión para acceder al aula."
+        );
       }
 
       userIdRef.current = user.id;
@@ -302,14 +328,17 @@ export default function Alumno() {
       if (perfilError) throw perfilError;
 
       if (!perfil) {
-        setError("No encontramos tu perfil de usuario.");
-        return;
+        throw new Error(
+          "No encontramos tu perfil de usuario."
+        );
       }
 
       const admin = perfil.role === "admin";
 
       setEsAdmin(admin);
-      setNombre(perfil.nombre || user.email || "Alumno");
+      setNombre(
+        perfil.nombre || user.email || "Alumno"
+      );
       setClassroom(perfil.classroom_url || "");
 
       // 2. COMPRAS
@@ -339,8 +368,12 @@ export default function Alumno() {
 
         comprasData.sort((a, b) => {
           return (
-            new Date(b.fecha_compra || b.fecha_inicio || 0).getTime() -
-            new Date(a.fecha_compra || a.fecha_inicio || 0).getTime()
+            new Date(
+              b.fecha_compra || b.fecha_inicio || 0
+            ).getTime() -
+            new Date(
+              a.fecha_compra || a.fecha_inicio || 0
+            ).getTime()
           );
         });
       }
@@ -365,7 +398,10 @@ export default function Alumno() {
             .order("fecha", { ascending: true });
 
         if (reservasError) {
-          console.error("Error reservas:", reservasError);
+          console.error(
+            "Error cargando reservas:",
+            reservasError
+          );
         } else {
           setReservas(data || []);
         }
@@ -424,28 +460,46 @@ export default function Alumno() {
           .map((m) => m.course_id)
           .filter(
             (id): id is string =>
-              typeof id === "string" && id.trim().length > 0
+              typeof id === "string" &&
+              id.trim().length > 0
           )
       );
 
       // 6. RELACIONAR COMPRAS Y MATRÍCULAS
 
       const compraPorId = new Map<string, CursoComprado>(
-        comprasData.map((compra) => [compra.id, compra])
+        comprasData.map((compra) => [
+          compra.id,
+          compra,
+        ])
       );
 
       const cursoPorNombre = new Map<string, any>();
 
       todosLosCursos.forEach((curso) => {
-        const nombreNormalizado = normalizarNombreCurso(curso.title);
+        const nombreNormalizado =
+          normalizarNombreCurso(curso.title);
 
-        if (nombreNormalizado && !cursoPorNombre.has(nombreNormalizado)) {
-          cursoPorNombre.set(nombreNormalizado, curso);
+        if (
+          nombreNormalizado &&
+          !cursoPorNombre.has(nombreNormalizado)
+        ) {
+          cursoPorNombre.set(
+            nombreNormalizado,
+            curso
+          );
         }
       });
 
-      const compraPorCurso: Record<string, CursoComprado> = {};
-      const enrollmentPorCursoNuevo: Record<string, string> = {};
+      const compraPorCurso: Record<
+        string,
+        CursoComprado
+      > = {};
+
+      const enrollmentPorCursoNuevo: Record<
+        string,
+        string
+      > = {};
 
       matriculasData.forEach((matricula) => {
         const compra = matricula.purchase_id
@@ -453,7 +507,8 @@ export default function Alumno() {
           : null;
 
         let cursoId =
-          matricula.course_id && matricula.course_id.trim()
+          matricula.course_id &&
+          matricula.course_id.trim()
             ? matricula.course_id
             : null;
 
@@ -467,7 +522,8 @@ export default function Alumno() {
 
         if (cursoId) {
           if (!enrollmentPorCursoNuevo[cursoId]) {
-            enrollmentPorCursoNuevo[cursoId] = matricula.id;
+            enrollmentPorCursoNuevo[cursoId] =
+              matricula.id;
           }
 
           if (compra && !compraPorCurso[cursoId]) {
@@ -487,16 +543,20 @@ export default function Alumno() {
           compraPorCurso[cursoRelacionado.id] = compra;
         }
 
-        const matriculaRelacionada = matriculasData.find(
-          (m) => m.purchase_id === compra.id
-        );
+        const matriculaRelacionada =
+          matriculasData.find(
+            (m) => m.purchase_id === compra.id
+          );
 
         if (
           matriculaRelacionada &&
-          !enrollmentPorCursoNuevo[cursoRelacionado.id]
+          !enrollmentPorCursoNuevo[
+            cursoRelacionado.id
+          ]
         ) {
-          enrollmentPorCursoNuevo[cursoRelacionado.id] =
-            matriculaRelacionada.id;
+          enrollmentPorCursoNuevo[
+            cursoRelacionado.id
+          ] = matriculaRelacionada.id;
         }
       });
 
@@ -507,12 +567,18 @@ export default function Alumno() {
       if (admin) {
         cursosVisibles = todosLosCursos;
       } else {
-        cursosVisibles = todosLosCursos.filter((curso) => {
-          const tieneMatricula = idsCursosMatriculados.has(curso.id);
-          const tieneCompra = Boolean(compraPorCurso[curso.id]);
+        cursosVisibles = todosLosCursos.filter(
+          (curso) => {
+            const tieneMatricula =
+              idsCursosMatriculados.has(curso.id);
 
-          return tieneMatricula || tieneCompra;
-        });
+            const tieneCompra = Boolean(
+              compraPorCurso[curso.id]
+            );
+
+            return tieneMatricula || tieneCompra;
+          }
+        );
       }
 
       // 8. PROGRESO DE LECCIONES
@@ -520,7 +586,11 @@ export default function Alumno() {
       let progresoData: ProgresoLeccion[] = [];
 
       const idsMatriculas = [
-        ...new Set(matriculasData.map((m) => m.id).filter(Boolean)),
+        ...new Set(
+          matriculasData
+            .map((m) => m.id)
+            .filter(Boolean)
+        ),
       ];
 
       if (!admin && idsMatriculas.length > 0) {
@@ -540,7 +610,8 @@ export default function Alumno() {
 
         if (progresoError) throw progresoError;
 
-        progresoData = (data || []) as ProgresoLeccion[];
+        progresoData =
+          (data || []) as ProgresoLeccion[];
       }
 
       setProgresoLecciones(progresoData);
@@ -553,7 +624,8 @@ export default function Alumno() {
             .map((curso) => curso.id)
             .filter(
               (id): id is string =>
-                typeof id === "string" && id.trim().length > 0
+                typeof id === "string" &&
+                id.trim().length > 0
             )
         ),
       ];
@@ -583,7 +655,8 @@ export default function Alumno() {
             .map((m) => m.id)
             .filter(
               (id): id is string =>
-                typeof id === "string" && id.trim().length > 0
+                typeof id === "string" &&
+                id.trim().length > 0
             )
         ),
       ];
@@ -598,48 +671,61 @@ export default function Alumno() {
 
         if (leccionesError) throw leccionesError;
 
-        leccionesData = (data || []) as Leccion[];
+        leccionesData =
+          (data || []) as Leccion[];
       }
 
       // 11. CONSTRUIR CURSOS
 
-      const resultado: Curso[] = cursosVisibles.map((curso) => {
-        const modulos: Modulo[] = modulosData
-          .filter((m) => m.course_id === curso.id)
-          .map((modulo) => ({
-            ...modulo,
-            lessons: leccionesData.filter(
-              (l) => l.module_id === modulo.id
-            ),
-          }));
+      const resultado: Curso[] = cursosVisibles.map(
+        (curso) => {
+          const modulos: Modulo[] = modulosData
+            .filter(
+              (m) => m.course_id === curso.id
+            )
+            .map((modulo) => ({
+              ...modulo,
+              lessons: leccionesData.filter(
+                (l) => l.module_id === modulo.id
+              ),
+              quizzes: [],
+            }));
 
-        return {
-          ...curso,
-          category: curso.category || null,
-          classroom_url: curso.classroom_url || null,
-          compra: compraPorCurso[curso.id] || null,
-          modules: modulos,
-        };
-      });
+          return {
+            ...curso,
+            category: curso.category || null,
+            classroom_url:
+              curso.classroom_url || null,
+            compra: compraPorCurso[curso.id] || null,
+            modules: modulos,
+            quizzes: [],
+          };
+        }
+      );
 
       // 12. COMPRAS SIN COINCIDENCIA
 
       if (!admin) {
-        const comprasSinCurso = comprasData.filter((compra) => {
-          const nombreNormalizado = normalizarNombreCurso(compra.curso);
+        const comprasSinCurso = comprasData.filter(
+          (compra) => {
+            const nombreNormalizado =
+              normalizarNombreCurso(compra.curso);
 
-          return !resultado.some(
-            (curso) =>
-              normalizarNombreCurso(curso.title) === nombreNormalizado
-          );
-        });
+            return !resultado.some(
+              (curso) =>
+                normalizarNombreCurso(curso.title) ===
+                nombreNormalizado
+            );
+          }
+        );
 
         comprasSinCurso.forEach((compra) => {
           const matricula = matriculasData.find(
             (m) => m.purchase_id === compra.id
           );
 
-          const idTemporal = `compra-${compra.id}`;
+          const idTemporal =
+            `compra-${compra.id}`;
 
           resultado.push({
             id: idTemporal,
@@ -649,27 +735,41 @@ export default function Alumno() {
             image_url: null,
             objectives: null,
             duration_hours: null,
-            classroom_url: compra.classroom_url || null,
+            classroom_url:
+              compra.classroom_url || null,
             status: "purchased",
             category: null,
             compra,
             modules: [],
+            quizzes: [],
           });
 
           if (matricula) {
-            enrollmentPorCursoNuevo[idTemporal] = matricula.id;
+            enrollmentPorCursoNuevo[idTemporal] =
+              matricula.id;
           }
         });
       }
 
+      if (!montadoRef.current) return;
+
       setEnrollmentPorCurso(enrollmentPorCursoNuevo);
       setCursosOnline(resultado);
 
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error("Error cargando aula:", e);
-      setError(e.message || "No se pudo cargar el aula.");
+
+      if (montadoRef.current) {
+        setError(
+          e instanceof Error
+            ? e.message
+            : "No se pudo cargar el aula."
+        );
+      }
     } finally {
-      setCargando(false);
+      if (montadoRef.current) {
+        setCargando(false);
+      }
     }
   }
 
@@ -677,30 +777,42 @@ export default function Alumno() {
   // FUNCIONES AUXILIARES
   // ==========================================
 
-  function cursoActivo(compra: CursoComprado | null) {
+  function cursoActivo(
+    compra: CursoComprado | null
+  ) {
     if (!compra) return true;
 
-    if (compra.estado && compra.estado !== "active") {
+    if (
+      compra.estado &&
+      compra.estado !== "active"
+    ) {
       return false;
     }
 
-    if (compra.modalidad === "premium") return true;
+    if (compra.modalidad === "premium") {
+      return true;
+    }
 
     if (!compra.modalidad) return true;
 
     if (compra.modalidad === "estandar") {
       if (!compra.fecha_expiracion) return false;
 
-      return new Date(compra.fecha_expiracion) > new Date();
+      return (
+        new Date(compra.fecha_expiracion) >
+        new Date()
+      );
     }
 
     return true;
   }
 
   function obtenerClassroom(curso: Curso) {
-    return curso.compra?.classroom_url ||
+    return (
+      curso.compra?.classroom_url ||
       curso.classroom_url ||
-      "";
+      ""
+    );
   }
 
   function normalizarUrl(url: string) {
@@ -711,29 +823,37 @@ export default function Alumno() {
       : `https://${url}`;
   }
 
-  function formatearFecha(fecha: string | null) {
+  function formatearFecha(
+    fecha: string | null
+  ) {
     if (!fecha) return "";
 
-    return new Date(fecha).toLocaleDateString("es-ES", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-    });
+    return new Date(fecha).toLocaleDateString(
+      "es-ES",
+      {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      }
+    );
   }
 
   // ==========================================
   // PROGRESO DEL CURSO
   // ==========================================
 
-  function calcularProgresoCurso(curso: Curso) {
-    const enrollmentId = enrollmentPorCurso[curso.id];
+  function calcularProgresoCurso(
+    curso: Curso
+  ) {
+    const enrollmentId =
+      enrollmentPorCurso[curso.id];
 
-    const leccionesPublicadas = curso.modules.flatMap(
-      (modulo) =>
+    const leccionesPublicadas =
+      curso.modules.flatMap((modulo) =>
         modulo.lessons.filter(
           (leccion) => leccion.is_published
         )
-    );
+      );
 
     const total = leccionesPublicadas.length;
 
@@ -745,8 +865,8 @@ export default function Alumno() {
       };
     }
 
-    const completadas = leccionesPublicadas.filter(
-      (leccion) =>
+    const completadas =
+      leccionesPublicadas.filter((leccion) =>
         progresoLecciones.some(
           (p) =>
             p.enrollment_id === enrollmentId &&
@@ -756,12 +876,14 @@ export default function Alumno() {
               p.progress_percent >= 100
             )
         )
-    ).length;
+      ).length;
 
     return {
       total,
       completadas,
-      porcentaje: Math.round((completadas / total) * 100),
+      porcentaje: Math.round(
+        (completadas / total) * 100
+      ),
     };
   }
 
@@ -782,7 +904,12 @@ export default function Alumno() {
     const ahora = new Date().toISOString();
 
     if (existente) {
-      if (existente.status === "completed") return;
+      if (
+        existente.status === "completed" ||
+        existente.progress_percent >= 100
+      ) {
+        return;
+      }
 
       const { data, error } = await supabase
         .from("lesson_progress")
@@ -792,7 +919,8 @@ export default function Alumno() {
             existente.progress_percent || 0,
             1
           ),
-          started_at: existente.started_at || ahora,
+          started_at:
+            existente.started_at || ahora,
           updated_at: ahora,
         })
         .eq("id", existente.id)
@@ -847,6 +975,123 @@ export default function Alumno() {
   }
 
   // ==========================================
+  // GUARDAR SEGUNDOS PENDIENTES
+  // ==========================================
+
+  async function guardarTiempoPendiente() {
+    // Si hay otra escritura en curso, esperamos.
+    if (operacionSesionRef.current) {
+      await operacionSesionRef.current;
+    }
+
+    if (
+      !sesionActividadRef.current ||
+      !sesionCursoRef.current ||
+      guardandoSesionRef.current
+    ) {
+      return;
+    }
+
+    const segundos = Math.floor(
+      (Date.now() -
+        ultimaActualizacionRef.current) /
+        1000
+    );
+
+    if (segundos <= 0) return;
+
+    const idLeccion = sesionActividadRef.current;
+    const idCurso = sesionCursoRef.current;
+
+    const operacion = async () => {
+      const fecha = new Date().toISOString();
+
+      // LECCIÓN
+
+      const { data: leccion, error: errorLeccion } =
+        await supabase
+          .from("lesson_activity_sessions")
+          .select("active_seconds")
+          .eq("id", idLeccion)
+          .single();
+
+      if (errorLeccion) throw errorLeccion;
+
+      const { error: actualizarLeccion } =
+        await supabase
+          .from("lesson_activity_sessions")
+          .update({
+            active_seconds:
+              (leccion.active_seconds || 0) +
+              segundos,
+            last_seen_at: fecha,
+          })
+          .eq("id", idLeccion);
+
+      if (actualizarLeccion) {
+        throw actualizarLeccion;
+      }
+
+      // CURSO
+
+      const { data: curso, error: errorCurso } =
+        await supabase
+          .from("course_sessions")
+          .select("duration_seconds")
+          .eq("id", idCurso)
+          .single();
+
+      if (errorCurso) throw errorCurso;
+
+      const { error: actualizarCurso } =
+        await supabase
+          .from("course_sessions")
+          .update({
+            duration_seconds:
+              (curso.duration_seconds || 0) +
+              segundos,
+            last_activity_at: fecha,
+          })
+          .eq("id", idCurso);
+
+      if (actualizarCurso) {
+        throw actualizarCurso;
+      }
+
+      tiempoAcumuladoRef.current += segundos;
+
+      ultimaActualizacionRef.current +=
+        segundos * 1000;
+
+      if (montadoRef.current) {
+        setTiempoLeccion(
+          tiempoAcumuladoRef.current
+        );
+      }
+    };
+
+    const promesa = operacion();
+
+    operacionSesionRef.current = promesa;
+    guardandoSesionRef.current = true;
+
+    try {
+      await promesa;
+    } catch (error) {
+      console.error(
+        "Error guardando tiempo pendiente:",
+        error
+      );
+    } finally {
+      if (operacionSesionRef.current === promesa) {
+        operacionSesionRef.current = null;
+      }
+
+      guardandoSesionRef.current = false;
+    }
+  }
+
+  // ==========================================
   // INICIAR SESIÓN DE ACTIVIDAD
   // ==========================================
 
@@ -866,42 +1111,47 @@ export default function Alumno() {
     try {
       // SESIÓN DE LECCIÓN
 
-      const { data: sesionLeccion, error: errorLeccion } =
-        await supabase
-          .from("lesson_activity_sessions")
-          .insert({
-            user_id: userId,
-            enrollment_id: enrollmentId,
-            course_id: courseId,
-            lesson_id: lessonId,
-            started_at: ahora,
-            last_seen_at: ahora,
-            active_seconds: 0,
-            status: "active",
-          })
-          .select("id")
-          .single();
+      const {
+        data: sesionLeccion,
+        error: errorLeccion,
+      } = await supabase
+        .from("lesson_activity_sessions")
+        .insert({
+          user_id: userId,
+          enrollment_id: enrollmentId,
+          course_id: courseId,
+          lesson_id: lessonId,
+          started_at: ahora,
+          last_seen_at: ahora,
+          active_seconds: 0,
+          status: "active",
+        })
+        .select("id")
+        .single();
 
       if (errorLeccion) throw errorLeccion;
 
-      sesionActividadRef.current = sesionLeccion.id;
+      sesionActividadRef.current =
+        sesionLeccion.id;
 
       // SESIÓN DE CURSO
 
-      const { data: sesionCurso, error: errorCurso } =
-        await supabase
-          .from("course_sessions")
-          .insert({
-            enrollment_id: enrollmentId,
-            user_id: userId,
-            course_id: courseId,
-            started_at: ahora,
-            last_activity_at: ahora,
-            duration_seconds: 0,
-            status: "active",
-          })
-          .select("id")
-          .single();
+      const {
+        data: sesionCurso,
+        error: errorCurso,
+      } = await supabase
+        .from("course_sessions")
+        .insert({
+          enrollment_id: enrollmentId,
+          user_id: userId,
+          course_id: courseId,
+          started_at: ahora,
+          last_activity_at: ahora,
+          duration_seconds: 0,
+          status: "active",
+        })
+        .select("id")
+        .single();
 
       if (errorCurso) {
         await supabase
@@ -909,6 +1159,7 @@ export default function Alumno() {
           .update({
             status: "completed",
             ended_at: ahora,
+            last_seen_at: ahora,
           })
           .eq("id", sesionLeccion.id);
 
@@ -934,27 +1185,18 @@ export default function Alumno() {
         await pausarSesionActividad();
       }
 
-} catch (error: unknown) {
-  console.error("ERROR AL INICIAR SEGUIMIENTO");
+    } catch (error: unknown) {
+      console.error(
+        "ERROR AL INICIAR SEGUIMIENTO:",
+        error
+      );
 
-  if (error instanceof Error) {
-    console.error("Mensaje:", error.message);
-    console.error("Nombre:", error.name);
-    console.error("Stack:", error.stack);
-  } else {
-    console.error("Error en JSON:", JSON.stringify(error, null, 2));
-    console.error("Error como texto:", String(error));
-    console.error("Propiedades:", Object.getOwnPropertyNames(error as object));
-  }
-
-  setErrorProgreso(
-    error instanceof Error
-      ? error.message
-      : "No se pudo iniciar el seguimiento de la actividad."
-  );
-
-  return null;
-}
+      setErrorProgreso(
+        error instanceof Error
+          ? error.message
+          : "No se pudo iniciar el seguimiento de la actividad."
+      );
+    }
   }
 
   // ==========================================
@@ -980,79 +1222,23 @@ export default function Alumno() {
 
     // INACTIVIDAD DE 60 SEGUNDOS
 
-    if (ahora - ultimaInteraccionRef.current >= 60000) {
+    if (
+      ahora - ultimaInteraccionRef.current >=
+      60000
+    ) {
       await pausarSesionActividad();
       return;
     }
 
-    const segundos = Math.floor(
-      (ahora - ultimaActualizacionRef.current) / 1000
-    );
+    await guardarTiempoPendiente();
+  }
 
-    if (segundos <= 0) return;
+  // ==========================================
+  // ACTUALIZACIÓN FORZADA
+  // ==========================================
 
-    guardandoSesionRef.current = true;
-
-    try {
-      const fecha = new Date().toISOString();
-
-      const nuevoTiempo = tiempoAcumuladoRef.current + segundos;
-
-      // LECCIÓN
-
-      const { data: sesionLeccion, error: errorLeccion } =
-        await supabase
-          .from("lesson_activity_sessions")
-          .select("active_seconds")
-          .eq("id", sesionActividadRef.current)
-          .single();
-
-      if (errorLeccion) throw errorLeccion;
-
-      const { error: actualizarLeccion } = await supabase
-        .from("lesson_activity_sessions")
-        .update({
-          active_seconds:
-            (sesionLeccion.active_seconds || 0) + segundos,
-          last_seen_at: fecha,
-        })
-        .eq("id", sesionActividadRef.current);
-
-      if (actualizarLeccion) throw actualizarLeccion;
-
-      // CURSO
-
-      const { data: sesionCurso, error: errorCurso } =
-        await supabase
-          .from("course_sessions")
-          .select("duration_seconds")
-          .eq("id", sesionCursoRef.current)
-          .single();
-
-      if (errorCurso) throw errorCurso;
-
-      const { error: actualizarCurso } = await supabase
-        .from("course_sessions")
-        .update({
-          duration_seconds:
-            (sesionCurso.duration_seconds || 0) + segundos,
-          last_activity_at: fecha,
-        })
-        .eq("id", sesionCursoRef.current);
-
-      if (actualizarCurso) throw actualizarCurso;
-
-      tiempoAcumuladoRef.current = nuevoTiempo;
-
-      ultimaActualizacionRef.current += segundos * 1000;
-
-      setTiempoLeccion(nuevoTiempo);
-
-    } catch (error) {
-      console.error("Error actualizando actividad:", error);
-    } finally {
-      guardandoSesionRef.current = false;
-    }
+  async function actualizarActividadForzado() {
+    await guardarTiempoPendiente();
   }
 
   // ==========================================
@@ -1062,124 +1248,66 @@ export default function Alumno() {
   async function pausarSesionActividad() {
     if (
       !sesionActividadRef.current ||
-      !sesionCursoRef.current
+      !sesionCursoRef.current ||
+      !actividadActivaRef.current ||
+      cambiandoEstadoRef.current
     ) {
       return;
     }
 
-    if (!actividadActivaRef.current) return;
+    cambiandoEstadoRef.current = true;
 
-    // Guardar primero los segundos pendientes.
-    await actualizarActividadForzado();
-
+    // Evitamos que el intervalo siga contando.
     actividadActivaRef.current = false;
 
-    const ahora = new Date().toISOString();
-
     try {
-      const { error: errorLeccion } = await supabase
-        .from("lesson_activity_sessions")
-        .update({
-          status: "paused",
-          last_seen_at: ahora,
-        })
-        .eq("id", sesionActividadRef.current);
+      // Guardamos los segundos antes de pausar.
+      await actualizarActividadForzado();
 
-      if (errorLeccion) throw errorLeccion;
+      const ahora = new Date().toISOString();
 
-      const { error: errorCurso } = await supabase
-        .from("course_sessions")
-        .update({
-          status: "interrupted",
-          last_activity_at: ahora,
-        })
-        .eq("id", sesionCursoRef.current);
+      const idLeccion =
+        sesionActividadRef.current;
 
-      if (errorCurso) throw errorCurso;
+      const idCurso = sesionCursoRef.current;
 
-      setEstadoActividad("pausada");
-
-    } catch (error) {
-      console.error("Error pausando sesión:", error);
-    }
-  }
-
-  // ==========================================
-  // ACTUALIZACIÓN FORZADA
-  // ==========================================
-
-  async function actualizarActividadForzado() {
-    if (
-      !sesionActividadRef.current ||
-      !sesionCursoRef.current ||
-      guardandoSesionRef.current
-    ) {
-      return;
-    }
-
-    const ahora = Date.now();
-
-    const segundos = Math.floor(
-      (ahora - ultimaActualizacionRef.current) / 1000
-    );
-
-    if (segundos <= 0) return;
-
-    guardandoSesionRef.current = true;
-
-    try {
-      const fecha = new Date().toISOString();
-
-      const { data: leccion, error: errorLeccion } =
+      const { error: errorLeccion } =
         await supabase
           .from("lesson_activity_sessions")
-          .select("active_seconds")
-          .eq("id", sesionActividadRef.current)
-          .single();
+          .update({
+            status: "paused",
+            last_seen_at: ahora,
+          })
+          .eq("id", idLeccion);
 
       if (errorLeccion) throw errorLeccion;
 
-      const { error: actualizarLeccion } = await supabase
-        .from("lesson_activity_sessions")
-        .update({
-          active_seconds:
-            (leccion.active_seconds || 0) + segundos,
-          last_seen_at: fecha,
-        })
-        .eq("id", sesionActividadRef.current);
-
-      if (actualizarLeccion) throw actualizarLeccion;
-
-      const { data: curso, error: errorCurso } =
+      const { error: errorCurso } =
         await supabase
           .from("course_sessions")
-          .select("duration_seconds")
-          .eq("id", sesionCursoRef.current)
-          .single();
+          .update({
+            status: "interrupted",
+            last_activity_at: ahora,
+          })
+          .eq("id", idCurso);
 
       if (errorCurso) throw errorCurso;
 
-      const { error: actualizarCurso } = await supabase
-        .from("course_sessions")
-        .update({
-          duration_seconds:
-            (curso.duration_seconds || 0) + segundos,
-          last_activity_at: fecha,
-        })
-        .eq("id", sesionCursoRef.current);
-
-      if (actualizarCurso) throw actualizarCurso;
-
-      tiempoAcumuladoRef.current += segundos;
-
-      ultimaActualizacionRef.current += segundos * 1000;
-
-      setTiempoLeccion(tiempoAcumuladoRef.current);
+      if (montadoRef.current) {
+        setEstadoActividad("pausada");
+      }
 
     } catch (error) {
-      console.error("Error guardando tiempo pendiente:", error);
+      console.error(
+        "Error pausando sesión:",
+        error
+      );
+
+      // Si falla la pausa, no continuamos contando
+      // hasta que se pueda reanudar correctamente.
+
     } finally {
-      guardandoSesionRef.current = false;
+      cambiandoEstadoRef.current = false;
     }
   }
 
@@ -1191,33 +1319,40 @@ export default function Alumno() {
     if (
       !sesionActividadRef.current ||
       !sesionCursoRef.current ||
-      document.hidden
+      document.hidden ||
+      actividadActivaRef.current ||
+      cambiandoEstadoRef.current
     ) {
       return;
     }
 
-    if (actividadActivaRef.current) return;
+    cambiandoEstadoRef.current = true;
+
+    const idLeccion = sesionActividadRef.current;
+    const idCurso = sesionCursoRef.current;
 
     const ahora = new Date().toISOString();
 
     try {
-      const { error: errorLeccion } = await supabase
-        .from("lesson_activity_sessions")
-        .update({
-          status: "active",
-          last_seen_at: ahora,
-        })
-        .eq("id", sesionActividadRef.current);
+      const { error: errorLeccion } =
+        await supabase
+          .from("lesson_activity_sessions")
+          .update({
+            status: "active",
+            last_seen_at: ahora,
+          })
+          .eq("id", idLeccion);
 
       if (errorLeccion) throw errorLeccion;
 
-      const { error: errorCurso } = await supabase
-        .from("course_sessions")
-        .update({
-          status: "active",
-          last_activity_at: ahora,
-        })
-        .eq("id", sesionCursoRef.current);
+      const { error: errorCurso } =
+        await supabase
+          .from("course_sessions")
+          .update({
+            status: "active",
+            last_activity_at: ahora,
+          })
+          .eq("id", idCurso);
 
       if (errorCurso) throw errorCurso;
 
@@ -1226,10 +1361,17 @@ export default function Alumno() {
 
       actividadActivaRef.current = true;
 
-      setEstadoActividad("activa");
+      if (montadoRef.current) {
+        setEstadoActividad("activa");
+      }
 
     } catch (error) {
-      console.error("Error reanudando sesión:", error);
+      console.error(
+        "Error reanudando sesión:",
+        error
+      );
+    } finally {
+      cambiandoEstadoRef.current = false;
     }
   }
 
@@ -1238,22 +1380,31 @@ export default function Alumno() {
   // ==========================================
 
   async function finalizarSesionActividad() {
-    const lessonId = sesionActividadRef.current;
-    const courseId = sesionCursoRef.current;
-
-    if (!lessonId && !courseId) return;
-
-    // Guardar los segundos pendientes antes de cerrar.
-    if (actividadActivaRef.current) {
-      await actualizarActividadForzado();
+    if (cambiandoEstadoRef.current) {
+      // Esperamos a que termine una pausa o reanudación.
+      while (cambiandoEstadoRef.current) {
+        await new Promise<void>((resolve) =>
+          setTimeout(resolve, 50)
+        );
+      }
     }
+
+    const idLeccion = sesionActividadRef.current;
+    const idCurso = sesionCursoRef.current;
+
+    if (!idLeccion && !idCurso) return;
+
+    cambiandoEstadoRef.current = true;
 
     actividadActivaRef.current = false;
 
-    const ahora = new Date().toISOString();
-
     try {
-      if (lessonId) {
+      // Guardar primero los segundos pendientes.
+      await actualizarActividadForzado();
+
+      const ahora = new Date().toISOString();
+
+      if (idLeccion) {
         const { error } = await supabase
           .from("lesson_activity_sessions")
           .update({
@@ -1261,12 +1412,12 @@ export default function Alumno() {
             ended_at: ahora,
             last_seen_at: ahora,
           })
-          .eq("id", lessonId);
+          .eq("id", idLeccion);
 
         if (error) throw error;
       }
 
-      if (courseId) {
+      if (idCurso) {
         const { error } = await supabase
           .from("course_sessions")
           .update({
@@ -1274,25 +1425,35 @@ export default function Alumno() {
             ended_at: ahora,
             last_activity_at: ahora,
           })
-          .eq("id", courseId);
+          .eq("id", idCurso);
 
         if (error) throw error;
       }
 
-      setEstadoActividad("finalizada");
-
-    } catch (error) {
-      console.error("Error finalizando sesión:", error);
-
-      setErrorProgreso(
-        "No se pudo finalizar correctamente la sesión."
-      );
-
-    } finally {
       sesionActividadRef.current = null;
       sesionCursoRef.current = null;
 
-      setSesionEnCurso(false);
+      tiempoAcumuladoRef.current = 0;
+
+      if (montadoRef.current) {
+        setEstadoActividad("finalizada");
+        setSesionEnCurso(false);
+      }
+
+    } catch (error) {
+      console.error(
+        "Error finalizando sesión:",
+        error
+      );
+
+      if (montadoRef.current) {
+        setErrorProgreso(
+          "No se pudo finalizar correctamente la sesión. Inténtalo de nuevo."
+        );
+      }
+
+    } finally {
+      cambiandoEstadoRef.current = false;
     }
   }
 
@@ -1307,11 +1468,15 @@ export default function Alumno() {
     setLeccionActiva(leccion);
     setErrorProgreso("");
 
-    const enrollmentId = enrollmentPorCurso[cursoId];
+    const enrollmentId =
+      enrollmentPorCurso[cursoId];
 
-    setEnrollmentLeccionActiva(enrollmentId || null);
+    setEnrollmentLeccionActiva(
+      enrollmentId || null
+    );
 
     setTiempoLeccion(0);
+    setEstadoActividad("finalizada");
 
     if (esAdmin || !enrollmentId) return;
 
@@ -1327,12 +1492,13 @@ export default function Alumno() {
         leccion.id
       );
 
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error(error);
 
       setErrorProgreso(
-        error.message ||
-        "No se pudo registrar el inicio de la lección."
+        error instanceof Error
+          ? error.message
+          : "No se pudo registrar el inicio de la lección."
       );
     }
   }
@@ -1342,7 +1508,11 @@ export default function Alumno() {
   // ==========================================
 
   async function completarLeccion() {
-    if (!leccionActiva || !enrollmentLeccionActiva) {
+    if (
+      !leccionActiva ||
+      !enrollmentLeccionActiva ||
+      registrandoProgreso
+    ) {
       return;
     }
 
@@ -1350,7 +1520,9 @@ export default function Alumno() {
     setErrorProgreso("");
 
     try {
-      const enrollmentId = enrollmentLeccionActiva;
+      const enrollmentId =
+        enrollmentLeccionActiva;
+
       const lessonId = leccionActiva.id;
 
       const existente = progresoLecciones.find(
@@ -1368,7 +1540,8 @@ export default function Alumno() {
             status: "completed",
             progress_percent: 100,
             completed_at: ahora,
-            started_at: existente.started_at || ahora,
+            started_at:
+              existente.started_at || ahora,
             updated_at: ahora,
           })
           .eq("id", existente.id)
@@ -1421,11 +1594,13 @@ export default function Alumno() {
         ]);
       }
 
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error(error);
 
       setErrorProgreso(
-        error.message || "No se pudo guardar el progreso."
+        error instanceof Error
+          ? error.message
+          : "No se pudo guardar el progreso."
       );
 
     } finally {
@@ -1441,14 +1616,17 @@ export default function Alumno() {
     leccionActiva && enrollmentLeccionActiva
       ? progresoLecciones.find(
           (p) =>
-            p.enrollment_id === enrollmentLeccionActiva &&
+            p.enrollment_id ===
+              enrollmentLeccionActiva &&
             p.lesson_id === leccionActiva.id
         )
       : undefined;
 
   const leccionEstaCompletada =
-    progresoLeccionActiva?.status === "completed" ||
-    (progresoLeccionActiva?.progress_percent || 0) >= 100;
+    progresoLeccionActiva?.status ===
+      "completed" ||
+    (progresoLeccionActiva?.progress_percent ||
+      0) >= 100;
 
   // ==========================================
   // ESTILOS
@@ -1479,35 +1657,45 @@ export default function Alumno() {
   // ==========================================
 
   return (
-    <main style={{
-      maxWidth: 1100,
-      margin: "0 auto",
-      padding: "35px 20px",
-      color: "#1e293b",
-    }}>
-
-      <header style={{
-        marginBottom: 30,
-        padding: 30,
-        borderRadius: 16,
-        background: "#eff6ff",
-      }}>
+    <main
+      style={{
+        maxWidth: 1100,
+        margin: "0 auto",
+        padding: "35px 20px",
+        color: "#1e293b",
+      }}
+    >
+      <header
+        style={{
+          marginBottom: 30,
+          padding: 30,
+          borderRadius: 16,
+          background: "#eff6ff",
+        }}
+      >
         <h1>🎓 Aula Virtual Mente Abierta</h1>
+
         <p>Bienvenido/a, {nombre}</p>
+
         <p>
-          Aquí encontrarás tus reservas, cursos y contenidos formativos.
+          Aquí encontrarás tus reservas, cursos y
+          contenidos formativos.
         </p>
       </header>
 
-      {cargando && <p>Cargando tu aula virtual...</p>}
+      {cargando && (
+        <p>Cargando tu aula virtual...</p>
+      )}
 
       {error && (
-        <div style={{
-          padding: 18,
-          background: "#fee2e2",
-          color: "#991b1b",
-          borderRadius: 10,
-        }}>
+        <div
+          style={{
+            padding: 18,
+            background: "#fee2e2",
+            color: "#991b1b",
+            borderRadius: 10,
+          }}
+        >
           {error}
         </div>
       )}
@@ -1520,7 +1708,9 @@ export default function Alumno() {
             <h2>📅 Mis reservas y clases particulares</h2>
 
             {reservas.length === 0 ? (
-              <p>No tienes clases reservadas actualmente.</p>
+              <p>
+                No tienes clases reservadas actualmente.
+              </p>
             ) : (
               reservas.map((r) => (
                 <div
@@ -1535,24 +1725,48 @@ export default function Alumno() {
                 >
                   <h3>{r.servicio}</h3>
 
-                  <p><strong>Profesor:</strong> {r.profesional}</p>
-                  <p><strong>Fecha:</strong> {formatearFecha(r.fecha)}</p>
-                  <p><strong>Hora:</strong> {r.hora}</p>
-                  <p><strong>Estado:</strong> {r.estado}</p>
-                  <p><strong>Pago:</strong> {r.estado_pago}</p>
+                  <p>
+                    <strong>Profesor:</strong>{" "}
+                    {r.profesional}
+                  </p>
 
-                  {r.estado_pago === "Pagado" && r.enlace_meet ? (
+                  <p>
+                    <strong>Fecha:</strong>{" "}
+                    {formatearFecha(r.fecha)}
+                  </p>
+
+                  <p>
+                    <strong>Hora:</strong> {r.hora}
+                  </p>
+
+                  <p>
+                    <strong>Estado:</strong> {r.estado}
+                  </p>
+
+                  <p>
+                    <strong>Pago:</strong>{" "}
+                    {r.estado_pago}
+                  </p>
+
+                  {r.estado_pago === "Pagado" &&
+                  r.enlace_meet ? (
                     <a
                       href={r.enlace_meet}
                       target="_blank"
                       rel="noopener noreferrer"
-                      style={{ ...boton, background: "#16a34a" }}
+                      style={{
+                        ...boton,
+                        background: "#16a34a",
+                      }}
                     >
                       🎥 Entrar a Google Meet
                     </a>
                   ) : (
-                    <p style={{ color: "#64748b" }}>
-                      El enlace aparecerá cuando el pago esté confirmado.
+                    <p
+                      style={{ color: "#64748b" }}
+                    >
+                      El enlace aparecerá cuando el
+                      pago esté confirmado.
                     </p>
                   )}
                 </div>
@@ -1566,21 +1780,27 @@ export default function Alumno() {
             <h2>📚 Mis cursos</h2>
 
             <p style={{ color: "#64748b" }}>
-              Aquí encontrarás todos tus cursos, tanto los adquiridos
-              como los cursos online asignados.
+              Aquí encontrarás todos tus cursos,
+              tanto los adquiridos como los cursos
+              online asignados.
             </p>
 
             {cursosOnline.length === 0 ? (
               <p>
                 Todavía no tienes cursos matriculados.
-                Cuando adquieras o te asignen uno, aparecerá aquí.
+                Cuando adquieras o te asignen uno,
+                aparecerá aquí.
               </p>
             ) : (
               cursosOnline.map((curso) => {
-                const progreso = calcularProgresoCurso(curso);
+                const progreso =
+                  calcularProgresoCurso(curso);
+
                 const compra = curso.compra;
                 const activo = cursoActivo(compra);
-                const classroomUrl = obtenerClassroom(curso);
+
+                const classroomUrl =
+                  obtenerClassroom(curso);
 
                 const categoria =
                   curso.category === "academia"
@@ -1613,85 +1833,127 @@ export default function Alumno() {
                     )}
 
                     <div style={{ padding: 22 }}>
-                      <div style={{
-                        display: "flex",
-                        flexWrap: "wrap",
-                        gap: 8,
-                        alignItems: "center",
-                      }}>
-                        <span style={{
-                          padding: "5px 10px",
-                          borderRadius: 20,
-                          background: compra ? "#dcfce7" : "#dbeafe",
-                          color: compra ? "#166534" : "#1d4ed8",
-                          fontSize: 12,
-                          fontWeight: "bold",
-                        }}>
-                          {compra ? "CURSO ADQUIRIDO" : "CURSO ONLINE"}
+                      <div
+                        style={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          gap: 8,
+                          alignItems: "center",
+                        }}
+                      >
+                        <span
+                          style={{
+                            padding: "5px 10px",
+                            borderRadius: 20,
+                            background: compra
+                              ? "#dcfce7"
+                              : "#dbeafe",
+                            color: compra
+                              ? "#166534"
+                              : "#1d4ed8",
+                            fontSize: 12,
+                            fontWeight: "bold",
+                          }}
+                        >
+                          {compra
+                            ? "CURSO ADQUIRIDO"
+                            : "CURSO ONLINE"}
                         </span>
 
-                        <span style={{
-                          padding: "5px 10px",
-                          borderRadius: 20,
-                          background: "#f1f5f9",
-                          color: "#334155",
-                          fontSize: 12,
-                          fontWeight: "bold",
-                        }}>
+                        <span
+                          style={{
+                            padding: "5px 10px",
+                            borderRadius: 20,
+                            background: "#f1f5f9",
+                            color: "#334155",
+                            fontSize: 12,
+                            fontWeight: "bold",
+                          }}
+                        >
                           {categoria}
                         </span>
 
-                        <span style={{
-                          padding: "5px 10px",
-                          borderRadius: 20,
-                          background: activo ? "#dcfce7" : "#fee2e2",
-                          color: activo ? "#166534" : "#991b1b",
-                          fontSize: 12,
-                          fontWeight: "bold",
-                        }}>
-                          {activo ? "ACCESO ACTIVO" : "ACCESO CADUCADO"}
+                        <span
+                          style={{
+                            padding: "5px 10px",
+                            borderRadius: 20,
+                            background: activo
+                              ? "#dcfce7"
+                              : "#fee2e2",
+                            color: activo
+                              ? "#166534"
+                              : "#991b1b",
+                            fontSize: 12,
+                            fontWeight: "bold",
+                          }}
+                        >
+                          {activo
+                            ? "ACCESO ACTIVO"
+                            : "ACCESO CADUCADO"}
                         </span>
                       </div>
 
-                      <h2 style={{ marginTop: 15 }}>{curso.title}</h2>
+                      <h2 style={{ marginTop: 15 }}>
+                        {curso.title}
+                      </h2>
 
-                      {curso.description && <p>{curso.description}</p>}
+                      {curso.description && (
+                        <p>{curso.description}</p>
+                      )}
 
                       {curso.duration_hours && (
-                        <p>⏱️ {curso.duration_hours} horas</p>
+                        <p>
+                          ⏱️ {curso.duration_hours} horas
+                        </p>
                       )}
 
                       {/* MODALIDAD */}
 
                       {compra && (
-                        <div style={{
-                          padding: 15,
-                          marginTop: 15,
-                          borderRadius: 10,
-                          background: "#f8fafc",
-                        }}>
+                        <div
+                          style={{
+                            padding: 15,
+                            marginTop: 15,
+                            borderRadius: 10,
+                            background: "#f8fafc",
+                          }}
+                        >
                           <p style={{ marginTop: 0 }}>
                             <strong>Modalidad:</strong>{" "}
                             {compra.modalidad === "premium"
                               ? "⭐ Premium · Acceso permanente"
-                              : compra.modalidad === "estandar"
+                              : compra.modalidad ===
+                                  "estandar"
                                 ? "Estándar · Acceso limitado"
-                                : compra.modalidad || "Adquirido"}
+                                : compra.modalidad ||
+                                  "Adquirido"}
                           </p>
 
                           {compra.fecha_inicio && (
                             <p>
-                              <strong>Fecha de inicio:</strong>{" "}
-                              {formatearFecha(compra.fecha_inicio)}
+                              <strong>
+                                Fecha de inicio:
+                              </strong>{" "}
+                              {formatearFecha(
+                                compra.fecha_inicio
+                              )}
                             </p>
                           )}
 
                           {compra.fecha_expiracion && (
-                            <p style={{ marginBottom: 0 }}>
+                            <p
+                              style={{
+                                marginBottom: 0,
+                              }}
+                            >
                               <strong>
-                                {activo ? "Acceso hasta:" : "Finalizado el:"}
+                                {activo
+                                  ? "Acceso hasta:"
+                                  : "Finalizado el:"}
                               </strong>{" "}
-                              {formatearFecha(compra.fecha_expiracion)}
+                              {formatearFecha(
+                                compra.fecha_expiracion
+                              )}
                             </p>
                           )}
                         </div>
@@ -1699,36 +1961,58 @@ export default function Alumno() {
 
                       {/* CLASSROOM */}
 
-                      <div style={{
-                        marginTop: 20,
-                        padding: 16,
-                        background: "#f0fdf4",
-                        border: "1px solid #bbf7d0",
-                        borderRadius: 10,
-                      }}>
-                        <h3 style={{ marginTop: 0 }}>🏫 Google Classroom</h3>
+                      <div
+                        style={{
+                          marginTop: 20,
+                          padding: 16,
+                          background: "#f0fdf4",
+                          border: "1px solid #bbf7d0",
+                          borderRadius: 10,
+                        }}
+                      >
+                        <h3 style={{ marginTop: 0 }}>
+                          🏫 Google Classroom
+                        </h3>
 
                         {classroomUrl && activo ? (
                           <>
-                            <p>Accede al aula externa de este curso.</p>
+                            <p>
+                              Accede al aula externa de
+                              este curso.
+                            </p>
 
                             <a
-                              href={normalizarUrl(classroomUrl)}
+                              href={normalizarUrl(
+                                classroomUrl
+                              )}
                               target="_blank"
                               rel="noopener noreferrer"
-                              style={{ ...boton, background: "#16a34a" }}
+                              style={{
+                                ...boton,
+                                background: "#16a34a",
+                              }}
                             >
                               Entrar a Google Classroom ↗
                             </a>
                           </>
                         ) : !activo ? (
-                          <p style={{ color: "#991b1b" }}>
-                            Tu acceso a este curso ha finalizado.
+                          <p
+                            style={{
+                              color: "#991b1b",
+                            }}
+                          >
+                            Tu acceso a este curso ha
+                            finalizado.
                           </p>
                         ) : (
-                          <p style={{ color: "#64748b" }}>
-                            Este curso todavía no tiene un enlace
-                            de Classroom asignado.
+                          <p
+                            style={{
+                              color: "#64748b",
+                            }}
+                          >
+                            Este curso todavía no tiene
+                            un enlace de Classroom
+                            asignado.
                           </p>
                         )}
                       </div>
@@ -1737,7 +2021,9 @@ export default function Alumno() {
 
                       {curso.objectives && (
                         <div style={{ marginTop: 20 }}>
-                          <strong>Objetivos del curso</strong>
+                          <strong>
+                            Objetivos del curso
+                          </strong>
                           <p>{curso.objectives}</p>
                         </div>
                       )}
@@ -1745,48 +2031,70 @@ export default function Alumno() {
                       {/* PROGRESO */}
 
                       {!esAdmin && activo && (
-                        <div style={{
-                          marginTop: 22,
-                          marginBottom: 25,
-                          padding: 18,
-                          background: "#f8fafc",
-                          borderRadius: 10,
-                          border: "1px solid #e2e8f0",
-                        }}>
-                          <div style={{
-                            display: "flex",
-                            justifyContent: "space-between",
-                            gap: 10,
-                            marginBottom: 10,
-                          }}>
-                            <strong>Tu progreso</strong>
-                            <strong style={{ color: "#2563eb" }}>
+                        <div
+                          style={{
+                            marginTop: 22,
+                            marginBottom: 25,
+                            padding: 18,
+                            background: "#f8fafc",
+                            borderRadius: 10,
+                            border:
+                              "1px solid #e2e8f0",
+                          }}
+                        >
+                          <div
+                            style={{
+                              display: "flex",
+                              justifyContent:
+                                "space-between",
+                              gap: 10,
+                              marginBottom: 10,
+                            }}
+                          >
+                            <strong>
+                              Tu progreso
+                            </strong>
+
+                            <strong
+                              style={{
+                                color: "#2563eb",
+                              }}
+                            >
                               {progreso.porcentaje}%
                             </strong>
                           </div>
 
-                          <div style={{
-                            width: "100%",
-                            height: 12,
-                            background: "#e2e8f0",
-                            borderRadius: 20,
-                            overflow: "hidden",
-                          }}>
-                            <div style={{
-                              width: `${progreso.porcentaje}%`,
-                              height: "100%",
-                              background: "#2563eb",
+                          <div
+                            style={{
+                              width: "100%",
+                              height: 12,
+                              background: "#e2e8f0",
                               borderRadius: 20,
-                              transition: "width 0.3s ease",
-                            }} />
+                              overflow: "hidden",
+                            }}
+                          >
+                            <div
+                              style={{
+                                width: `${progreso.porcentaje}%`,
+                                height: "100%",
+                                background: "#2563eb",
+                                borderRadius: 20,
+                                transition:
+                                  "width 0.3s ease",
+                              }}
+                            />
                           </div>
 
-                          <p style={{
-                            fontSize: 13,
-                            color: "#64748b",
-                            marginBottom: 0,
-                          }}>
-                            {progreso.completadas} de {progreso.total} lecciones completadas
+                          <p
+                            style={{
+                              fontSize: 13,
+                              color: "#64748b",
+                              marginBottom: 0,
+                            }}
+                          >
+                            {progreso.completadas} de{" "}
+                            {progreso.total} lecciones
+                            completadas
                           </p>
                         </div>
                       )}
@@ -1794,12 +2102,18 @@ export default function Alumno() {
                       {/* MÓDULOS Y LECCIONES */}
 
                       <div style={{ marginTop: 25 }}>
-                        <h3>📖 Contenido del curso</h3>
+                        <h3>
+                          📖 Contenido del curso
+                        </h3>
 
                         {!activo ? (
-                          <p style={{ color: "#dc2626" }}>
-                            El contenido está bloqueado porque tu acceso
-                            ha finalizado.
+                          <p
+                            style={{
+                              color: "#dc2626",
+                            }}
+                          >
+                            El contenido está bloqueado
+                            porque tu acceso ha finalizado.
                           </p>
                         ) : curso.modules.length === 0 ? (
                           <p>
@@ -1816,70 +2130,102 @@ export default function Alumno() {
                                 marginTop: 15,
                                 borderRadius: 10,
                                 background: "#f8fafc",
-                                border: "1px solid #e2e8f0",
+                                border:
+                                  "1px solid #e2e8f0",
                               }}
                             >
                               <h3>{modulo.title}</h3>
 
                               {modulo.description && (
-                                <p>{modulo.description}</p>
+                                <p>
+                                  {modulo.description}
+                                </p>
                               )}
 
                               {modulo.lessons
-                                .filter((l) => esAdmin || l.is_published)
+                                .filter(
+                                  (l) =>
+                                    esAdmin ||
+                                    l.is_published
+                                )
                                 .map((leccion) => {
                                   const enrollmentId =
-                                    enrollmentPorCurso[curso.id];
+                                    enrollmentPorCurso[
+                                      curso.id
+                                    ];
 
-                                  const progresoLeccion = enrollmentId
-                                    ? progresoLecciones.find(
-                                        (p) =>
-                                          p.enrollment_id === enrollmentId &&
-                                          p.lesson_id === leccion.id
-                                      )
-                                    : undefined;
+                                  const progresoLeccion =
+                                    enrollmentId
+                                      ? progresoLecciones.find(
+                                          (p) =>
+                                            p.enrollment_id ===
+                                              enrollmentId &&
+                                            p.lesson_id ===
+                                              leccion.id
+                                        )
+                                      : undefined;
 
                                   const completada =
-                                    progresoLeccion?.status === "completed" ||
-                                    (progresoLeccion?.progress_percent || 0) >= 100;
+                                    progresoLeccion?.status ===
+                                      "completed" ||
+                                    (progresoLeccion?.progress_percent ||
+                                      0) >= 100;
 
                                   return (
                                     <div
                                       key={leccion.id}
                                       style={{
                                         display: "flex",
-                                        justifyContent: "space-between",
-                                        alignItems: "center",
+                                        justifyContent:
+                                          "space-between",
+                                        alignItems:
+                                          "center",
                                         flexWrap: "wrap",
                                         gap: 12,
                                         padding: 12,
                                         marginTop: 8,
                                         background: "white",
                                         borderRadius: 8,
-                                        border: "1px solid #e2e8f0",
+                                        border:
+                                          "1px solid #e2e8f0",
                                       }}
                                     >
                                       <div>
                                         <strong>
-                                          {completada ? "✅ " : "📄 "}
+                                          {completada
+                                            ? "✅ "
+                                            : "📄 "}
                                           {leccion.title}
                                         </strong>
 
-                                        <p style={{
-                                          margin: "5px 0",
-                                          fontSize: 13,
-                                          color: "#64748b",
-                                        }}>
-                                          {leccion.duration_minutes} minutos
-                                          {completada && " · Completada"}
-                                          {!completada && progresoLeccion && " · En curso"}
+                                        <p
+                                          style={{
+                                            margin:
+                                              "5px 0",
+                                            fontSize: 13,
+                                            color:
+                                              "#64748b",
+                                          }}
+                                        >
+                                          {
+                                            leccion.duration_minutes
+                                          }{" "}
+                                          minutos
+                                          {completada &&
+                                            " · Completada"}
+                                          {!completada &&
+                                            progresoLeccion &&
+                                            " · En curso"}
                                         </p>
                                       </div>
 
                                       <button
                                         type="button"
                                         onClick={() =>
-                                          abrirLeccion(leccion, curso.id)
+                                          void abrirLeccion(
+                                            leccion,
+                                            curso.id
+                                          )
                                         }
                                         style={boton}
                                       >
@@ -1908,7 +2254,10 @@ export default function Alumno() {
 
             {classroom ? (
               <>
-                <p>Accede a tu aula general de Google Classroom.</p>
+                <p>
+                  Accede a tu aula general de Google
+                  Classroom.
+                </p>
 
                 <a
                   href={normalizarUrl(classroom)}
@@ -1921,20 +2270,23 @@ export default function Alumno() {
               </>
             ) : (
               <p>
-                Tu Classroom general todavía no ha sido asignado.
+                Tu Classroom general todavía no ha
+                sido asignado.
               </p>
             )}
           </section>
 
           {esAdmin && (
-            <p style={{
-              marginTop: 20,
-              color: "#64748b",
-              fontSize: 13,
-            }}>
-              Vista de administrador: puedes visualizar los cursos
-              y contenidos. El progreso se registra desde las
-              cuentas de los alumnos.
+            <p
+              style={{
+                marginTop: 20,
+                color: "#64748b",
+                fontSize: 13,
+              }}
+            >
+              Vista de administrador: puedes visualizar
+              los cursos y contenidos. El progreso se
+              registra desde las cuentas de los alumnos.
             </p>
           )}
         </>
@@ -1945,25 +2297,29 @@ export default function Alumno() {
       {/* ====================================== */}
 
       {leccionActiva && (
-        <div style={{
-          position: "fixed",
-          inset: 0,
-          background: "rgba(0,0,0,0.65)",
-          display: "flex",
-          justifyContent: "center",
-          alignItems: "center",
-          padding: 20,
-          zIndex: 1000,
-        }}>
-          <div style={{
-            background: "white",
-            padding: 25,
-            borderRadius: 15,
-            width: "100%",
-            maxWidth: 800,
-            maxHeight: "90vh",
-            overflowY: "auto",
-          }}>
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0,0,0,0.65)",
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            padding: 20,
+            zIndex: 1000,
+          }}
+        >
+          <div
+            style={{
+              background: "white",
+              padding: 25,
+              borderRadius: 15,
+              width: "100%",
+              maxWidth: 800,
+              maxHeight: "90vh",
+              overflowY: "auto",
+            }}
+          >
             <button
               type="button"
               onClick={async () => {
@@ -1973,6 +2329,7 @@ export default function Alumno() {
                 setEnrollmentLeccionActiva(null);
                 setErrorProgreso("");
                 setTiempoLeccion(0);
+                setEstadoActividad("finalizada");
               }}
               style={{
                 float: "right",
@@ -1994,7 +2351,12 @@ export default function Alumno() {
                 src={leccionActiva.video_url}
                 controls
                 onPlay={() => {
-                  ultimaInteraccionRef.current = Date.now();
+                  ultimaInteraccionRef.current =
+                    Date.now();
+                }}
+                onPause={() => {
+                  ultimaInteraccionRef.current =
+                    Date.now();
                 }}
                 style={{
                   width: "100%",
@@ -2004,127 +2366,154 @@ export default function Alumno() {
               />
             )}
 
-            <div style={{
-              whiteSpace: "pre-wrap",
-              lineHeight: 1.8,
-              marginTop: 20,
-            }}>
+            <div
+              style={{
+                whiteSpace: "pre-wrap",
+                lineHeight: 1.8,
+                marginTop: 20,
+              }}
+            >
               {leccionActiva.content}
             </div>
 
-            {/* ================================== */}
             {/* TIEMPO DE ESTUDIO */}
-            {/* ================================== */}
 
-            {!esAdmin && enrollmentLeccionActiva && (
-              <div style={{
-                marginTop: 20,
-                padding: 18,
-                borderRadius: 10,
-                background: "#eff6ff",
-                border: "1px solid #bfdbfe",
-              }}>
-                <div style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  flexWrap: "wrap",
-                  gap: 10,
-                }}>
-                  <strong>⏱️ Tiempo de estudio</strong>
+            {!esAdmin &&
+              enrollmentLeccionActiva && (
+                <div
+                  style={{
+                    marginTop: 20,
+                    padding: 18,
+                    borderRadius: 10,
+                    background: "#eff6ff",
+                    border:
+                      "1px solid #bfdbfe",
+                  }}
+                >
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent:
+                        "space-between",
+                      alignItems: "center",
+                      flexWrap: "wrap",
+                      gap: 10,
+                    }}
+                  >
+                    <strong>
+                      ⏱️ Tiempo de estudio
+                    </strong>
 
-                  <strong style={{
-                    fontSize: 24,
-                    color: "#2563eb",
-                    fontVariantNumeric: "tabular-nums",
-                  }}>
-                    {formatearTiempo(tiempoLeccion)}
-                  </strong>
-                </div>
-
-                <p style={{
-                  marginBottom: 0,
-                  fontSize: 13,
-                  color: "#64748b",
-                }}>
-                  {estadoActividad === "activa"
-                    ? "🟢 Actividad de estudio registrada"
-                    : estadoActividad === "pausada"
-                      ? "🟡 Sesión pausada por inactividad o cambio de pestaña"
-                      : "⚪ Sesión finalizada"}
-                </p>
-              </div>
-            )}
-
-            {/* ================================== */}
-            {/* PROGRESO DE LA LECCIÓN */}
-            {/* ================================== */}
-
-            {!esAdmin && enrollmentLeccionActiva && (
-              <div style={{
-                marginTop: 30,
-                padding: 18,
-                background: "#f8fafc",
-                border: "1px solid #e2e8f0",
-                borderRadius: 10,
-              }}>
-                {leccionEstaCompletada ? (
-                  <p style={{
-                    color: "#15803d",
-                    fontWeight: "bold",
-                    margin: 0,
-                  }}>
-                    ✅ Esta lección está completada.
-                  </p>
-                ) : (
-                  <>
-                    <p style={{ marginTop: 0 }}>
-                      Cuando hayas terminado de estudiar el contenido,
-                      marca la lección como completada.
-                    </p>
-
-                    <button
-                      type="button"
-                      onClick={completarLeccion}
-                      disabled={registrandoProgreso}
+                    <strong
                       style={{
-                        ...boton,
-                        background: registrandoProgreso
-                          ? "#94a3b8"
-                          : "#16a34a",
-                        cursor: registrandoProgreso
-                          ? "not-allowed"
-                          : "pointer",
+                        fontSize: 24,
+                        color: "#2563eb",
+                        fontVariantNumeric:
+                          "tabular-nums",
                       }}
                     >
-                      {registrandoProgreso
-                        ? "Guardando progreso..."
-                        : "✓ Marcar como completada"}
-                    </button>
-                  </>
-                )}
+                      {formatearTiempo(tiempoLeccion)}
+                    </strong>
+                  </div>
 
-                {errorProgreso && (
-                  <p style={{
-                    marginBottom: 0,
-                    marginTop: 12,
-                    color: "#dc2626",
-                    fontSize: 13,
-                  }}>
-                    {errorProgreso}
+                  <p
+                    style={{
+                      marginBottom: 0,
+                      fontSize: 13,
+                      color: "#64748b",
+                    }}
+                  >
+                    {estadoActividad === "activa"
+                      ? "🟢 Actividad de estudio registrada"
+                      : estadoActividad === "pausada"
+                        ? "🟡 Sesión pausada por inactividad o cambio de pestaña"
+                        : "⚪ Sesión finalizada"}
                   </p>
-                )}
-              </div>
-            )}
+                </div>
+              )}
+
+            {/* PROGRESO DE LA LECCIÓN */}
+
+            {!esAdmin &&
+              enrollmentLeccionActiva && (
+                <div
+                  style={{
+                    marginTop: 30,
+                    padding: 18,
+                    background: "#f8fafc",
+                    border:
+                      "1px solid #e2e8f0",
+                    borderRadius: 10,
+                  }}
+                >
+                  {leccionEstaCompletada ? (
+                    <p
+                      style={{
+                        color: "#15803d",
+                        fontWeight: "bold",
+                        margin: 0,
+                      }}
+                    >
+                      ✅ Esta lección está completada.
+                    </p>
+                  ) : (
+                    <>
+                      <p style={{ marginTop: 0 }}>
+                        Cuando hayas terminado de
+                        estudiar el contenido, marca
+                        la lección como completada.
+                      </p>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void completarLeccion()
+                        }
+                        disabled={registrandoProgreso}
+                        style={{
+                          ...boton,
+                          background:
+                            registrandoProgreso
+                              ? "#94a3b8"
+                              : "#16a34a",
+                          cursor:
+                            registrandoProgreso
+                              ? "not-allowed"
+                              : "pointer",
+                        }}
+                      >
+                        {registrandoProgreso
+                          ? "Guardando progreso..."
+                          : "✓ Marcar como completada"}
+                      </button>
+                    </>
+                  )}
+
+                  {errorProgreso && (
+                    <p
+                      style={{
+                        marginBottom: 0,
+                        marginTop: 12,
+                        color: "#dc2626",
+                        fontSize: 13,
+                      }}
+                    >
+                      {errorProgreso}
+                    </p>
+                  )}
+                </div>
+              )}
 
             {esAdmin && (
-              <p style={{
-                marginTop: 25,
-                color: "#64748b",
-                fontSize: 13,
-              }}>
-                Vista de administrador: el progreso no se modifica
-                desde esta cuenta.
+              <p
+                style={{
+                  marginTop: 25,
+                  color: "#64748b",
+                  fontSize: 13,
+                }}
+              >
+                Vista de administrador: el progreso
+                no se modifica desde esta cuenta.
               </p>
             )}
           </div>
