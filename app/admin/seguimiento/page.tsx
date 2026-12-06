@@ -108,6 +108,47 @@ type Lesson = {
   duration_minutes: number | null;
 };
 
+type FundaeTutoria = {
+  id: string;
+  enrollment_id: string;
+  tutor_id: string | null;
+  created_by: string | null;
+  fecha: string;
+  duracion_minutos: number | null;
+  modalidad: string;
+  motivo: string | null;
+  contenido: string;
+  acuerdos: string | null;
+  resultado: string | null;
+  created_at: string;
+};
+
+type FundaeObservacion = {
+  id: string;
+  enrollment_id: string;
+  created_by: string | null;
+  fecha: string;
+  tipo: string;
+  observacion: string;
+  privada: boolean;
+  created_at: string;
+};
+
+type FundaeDocumento = {
+  id: string;
+  enrollment_id: string;
+  created_by: string | null;
+  tipo: "informe" | "certificado";
+  titulo: string;
+  numero_documento: string | null;
+  fecha_emision: string;
+  storage_path: string | null;
+  observaciones: string | null;
+  datos_documento: Record<string, any> | null;
+  estado: string;
+  created_at: string;
+};
+
 type DashboardData = {
   students: Student[];
   enrollments: Enrollment[];
@@ -120,6 +161,9 @@ type DashboardData = {
   modules: Module[];
   lessons: Lesson[];
   questionCounts: Record<string, number>;
+  tutorias: FundaeTutoria[];
+  observaciones: FundaeObservacion[];
+  documentos: FundaeDocumento[];
 };
 
 const EMPTY_DATA: DashboardData = {
@@ -134,6 +178,9 @@ const EMPTY_DATA: DashboardData = {
   modules: [],
   lessons: [],
   questionCounts: {},
+  tutorias: [],
+  observaciones: [],
+  documentos: [],
 };
 
 // ======================================================
@@ -251,10 +298,27 @@ export default function SeguimientoPage() {
   const [statusFilter, setStatusFilter] = useState("todos");
   const [fundaeFilter, setFundaeFilter] = useState("todos");
   const [selectedStudentId, setSelectedStudentId] = useState("");
+  const [selectedEnrollmentId, setSelectedEnrollmentId] = useState("");
+  const [tutoriaForm, setTutoriaForm] = useState({
+    fecha: new Date().toISOString().slice(0, 16),
+    duracion_minutos: "30",
+    modalidad: "online",
+    motivo: "",
+    contenido: "",
+    acuerdos: "",
+    resultado: "",
+  });
+  const [observacionForm, setObservacionForm] = useState({
+    tipo: "seguimiento",
+    observacion: "",
+    privada: true,
+  });
+  const [savingRecord, setSavingRecord] = useState(false);
+  const [documentTitle, setDocumentTitle] = useState("");
 
-  const [activeTab, setActiveTab] = useState<
-    "general" | "alumnos" | "matriculas" | "fundae"
-  >("general");
+const [activeTab, setActiveTab] = useState<
+  "general" | "alumnos" | "matriculas" | "fundae" | "tutorias"
+>("general");
 
   // ------------------------------------------------------
   // CARGA DE DATOS
@@ -362,6 +426,27 @@ export default function SeguimientoPage() {
       const courses = (coursesResult.data || []) as Course[];
 
       const enrollmentIds = enrollments.map((item) => item.id);
+      const [tutoriasResult, observacionesResult, documentosResult] =
+        enrollmentIds.length
+          ? await Promise.all([
+              supabase.from("fundae_tutorias").select("*").in("enrollment_id", enrollmentIds).order("fecha", { ascending: false }).limit(10000),
+              supabase.from("fundae_observaciones").select("*").in("enrollment_id", enrollmentIds).order("fecha", { ascending: false }).limit(10000),
+              supabase.from("fundae_documentos").select("*").in("enrollment_id", enrollmentIds).order("fecha_emision", { ascending: false }).limit(10000),
+            ])
+          : [
+              { data: [], error: null },
+              { data: [], error: null },
+              { data: [], error: null },
+            ];
+
+      if (tutoriasResult.error) throw tutoriasResult.error;
+      if (observacionesResult.error) throw observacionesResult.error;
+      if (documentosResult.error) throw documentosResult.error;
+
+      const tutorias = (tutoriasResult.data || []) as FundaeTutoria[];
+      const observaciones = (observacionesResult.data || []) as FundaeObservacion[];
+      const documentos = (documentosResult.data || []) as FundaeDocumento[];
+
       const userIds = [...new Set(enrollments.map((item) => item.user_id))];
       const courseIds = [...new Set(enrollments.map((item) => item.course_id))];
 
@@ -525,6 +610,9 @@ export default function SeguimientoPage() {
         modules,
         lessons,
         questionCounts,
+        tutorias,
+        observaciones,
+        documentos,
       });
     } catch (err: any) {
       console.error("Error cargando seguimiento:", err);
@@ -759,8 +847,213 @@ export default function SeguimientoPage() {
   );
 
   // ------------------------------------------------------
-  // EXPORTACIONES
+  // TUTORÍAS, OBSERVACIONES E INFORMES
   // ------------------------------------------------------
+
+  const selectedEnrollment = data.enrollments.find(
+    (item) => item.id === selectedEnrollmentId
+  ) || null;
+  const selectedEnrollmentStudent = selectedEnrollment
+    ? studentMap.get(selectedEnrollment.user_id)
+    : null;
+
+  const escapeHtml = (value: any) =>
+    String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    })[char] || char);
+
+  const saveTutoria = async () => {
+    if (!selectedEnrollmentId || !tutoriaForm.contenido.trim()) {
+      setError("Selecciona una matrícula e introduce el contenido de la tutoría.");
+      return;
+    }
+    setSavingRecord(true);
+    setError("");
+    try {
+      const { data: auth } = await supabase.auth.getUser();
+      const { error: insertError } = await supabase.from("fundae_tutorias").insert({
+        enrollment_id: selectedEnrollmentId,
+        tutor_id: auth.user?.id,
+        created_by: auth.user?.id,
+        fecha: new Date(tutoriaForm.fecha).toISOString(),
+        duracion_minutos: Number(tutoriaForm.duracion_minutos) || 0,
+        modalidad: tutoriaForm.modalidad,
+        motivo: tutoriaForm.motivo.trim() || null,
+        contenido: tutoriaForm.contenido.trim(),
+        acuerdos: tutoriaForm.acuerdos.trim() || null,
+        resultado: tutoriaForm.resultado.trim() || null,
+      });
+      if (insertError) throw insertError;
+      setTutoriaForm({
+        fecha: new Date().toISOString().slice(0, 16),
+        duracion_minutos: "30",
+        modalidad: "online",
+        motivo: "",
+        contenido: "",
+        acuerdos: "",
+        resultado: "",
+      });
+      await loadData(true);
+    } catch (err: any) {
+      setError(err?.message || "No se ha podido guardar la tutoría.");
+    } finally {
+      setSavingRecord(false);
+    }
+  };
+
+  const saveObservacion = async () => {
+    if (!selectedEnrollmentId || !observacionForm.observacion.trim()) {
+      setError("Selecciona una matrícula e introduce la observación.");
+      return;
+    }
+    setSavingRecord(true);
+    setError("");
+    try {
+      const { data: auth } = await supabase.auth.getUser();
+      const { error: insertError } = await supabase.from("fundae_observaciones").insert({
+        enrollment_id: selectedEnrollmentId,
+        created_by: auth.user?.id,
+        fecha: new Date().toISOString(),
+        tipo: observacionForm.tipo,
+        observacion: observacionForm.observacion.trim(),
+        privada: observacionForm.privada,
+      });
+      if (insertError) throw insertError;
+      setObservacionForm({ tipo: "seguimiento", observacion: "", privada: true });
+      await loadData(true);
+    } catch (err: any) {
+      setError(err?.message || "No se ha podido guardar la observación.");
+    } finally {
+      setSavingRecord(false);
+    }
+  };
+
+  const createFundaeDocument = async (tipo: "informe" | "certificado") => {
+    if (!selectedEnrollment || !selectedEnrollmentStudent) {
+      setError("Selecciona una matrícula antes de generar el documento.");
+      return;
+    }
+    const progress = getEnrollmentProgress(selectedEnrollment.id);
+    if (tipo === "certificado" &&
+      selectedEnrollment.status !== "completed" && progress < 100) {
+      setError("No se puede emitir el certificado: la matrícula no está completada y el progreso no ha llegado al 100 %.");
+      return;
+    }
+
+    const course = courseMap.get(selectedEnrollment.course_id);
+    const now = new Date();
+    const dateStamp = now.toISOString().slice(0, 10).replace(/-/g, "");
+    const serial = `MA-${tipo === "informe" ? "INF" : "CERT"}-${dateStamp}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+    const title = documentTitle.trim() ||
+      (tipo === "informe" ? "Informe de seguimiento formativo" : "Certificado de aprovechamiento");
+    const tutoriaItems = data.tutorias.filter((item) => item.enrollment_id === selectedEnrollment.id);
+    const observationItems = data.observaciones.filter((item) => item.enrollment_id === selectedEnrollment.id);
+    const attemptItems = getEnrollmentAttempts(selectedEnrollment);
+    const completedLessons = getEnrollmentCompletedLessons(selectedEnrollment.id);
+    const plannedHours = numberValue(selectedEnrollment.fundae_planned_hours);
+    const details = {
+      alumno: selectedEnrollmentStudent.nombre || selectedEnrollmentStudent.email || "Alumno",
+      email: selectedEnrollmentStudent.email || "",
+      curso: course?.title || "Curso",
+      fecha_emision: now.toISOString(),
+      numero_documento: serial,
+      progress,
+      lecciones_completadas: completedLessons,
+      tiempo_sesiones: formatDuration(getCourseSessionSeconds(selectedEnrollment.id)),
+      actividad_lecciones: formatDuration(getLessonActivitySeconds(selectedEnrollment.id)),
+      estado_matricula: statusLabel(selectedEnrollment.status),
+      fundae: selectedEnrollment.fundae_enabled,
+      estado_fundae: statusLabel(selectedEnrollment.fundae_status),
+      horas_previstas: plannedHours,
+      fecha_inicio: selectedEnrollment.fundae_start_date || selectedEnrollment.start_date,
+      fecha_fin: selectedEnrollment.fundae_end_date || selectedEnrollment.end_date,
+      tutorias: tutoriaItems.map((item) => ({
+        fecha: item.fecha, modalidad: item.modalidad, motivo: item.motivo,
+        contenido: item.contenido, acuerdos: item.acuerdos, resultado: item.resultado,
+      })),
+      observaciones: observationItems.map((item) => ({
+        fecha: item.fecha, tipo: item.tipo, observacion: item.observacion,
+      })),
+      evaluaciones: attemptItems.map((item) => ({
+        nota: item.score, aprobado: item.passed, fecha: item.completed_at,
+        cuestionario: quizMap.get(item.quiz_id)?.title || "Cuestionario",
+      })),
+    };
+
+    // Abrimos la ventana durante el gesto del usuario para evitar bloqueos de pop-up.
+    const printWindow = window.open("", "_blank");
+    setSavingRecord(true);
+    setError("");
+    try {
+      const { data: auth } = await supabase.auth.getUser();
+      const { error: insertError } = await supabase.from("fundae_documentos").insert({
+        enrollment_id: selectedEnrollment.id,
+        created_by: auth.user?.id,
+        tipo,
+        titulo: title,
+        numero_documento: serial,
+        fecha_emision: now.toISOString().slice(0, 10),
+        observaciones: null,
+        datos_documento: details,
+        estado: "emitido",
+      });
+      if (insertError) throw insertError;
+
+      const section = (heading: string, rows: string) =>
+        `<h2>${heading}</h2>${rows || "<p>No hay registros.</p>"}`;
+      const printable = `
+        <!doctype html><html lang="es"><head><meta charset="utf-8"/>
+        <title>${escapeHtml(title)}</title>
+        <style>
+          body{font-family:Arial,sans-serif;color:#172033;margin:38px;line-height:1.5}
+          header{border-bottom:3px solid #4338ca;padding-bottom:18px;margin-bottom:24px}
+          h1{font-size:25px;margin:0;color:#312e81}h2{font-size:17px;margin-top:24px;color:#312e81}
+          .muted{color:#64748b;font-size:12px}.box{background:#f8fafc;padding:14px;border-radius:8px}
+          table{width:100%;border-collapse:collapse;margin-top:10px}td,th{border-bottom:1px solid #e2e8f0;padding:8px;text-align:left;font-size:12px}
+          .signature{margin-top:70px;display:flex;justify-content:space-between}.signature div{width:40%;border-top:1px solid #64748b;padding-top:8px}
+          @media print{body{margin:18mm}}
+        </style></head><body>
+        <header><p class="muted">ACADEMIA MENTE ABIERTA · FORMACIÓN</p>
+        <h1>${escapeHtml(title)}</h1><p class="muted">Documento ${escapeHtml(serial)} · Emitido el ${escapeHtml(formatDate(now.toISOString()))}</p></header>
+        <div class="box"><strong>Alumno/a:</strong> ${escapeHtml(details.alumno)}<br/>
+        <strong>Email:</strong> ${escapeHtml(details.email)}<br/>
+        <strong>Curso:</strong> ${escapeHtml(details.curso)}<br/>
+        <strong>Estado:</strong> ${escapeHtml(details.estado_matricula)}<br/>
+        <strong>Progreso:</strong> ${progress}%</div>
+        ${tipo === "certificado"
+          ? `<p>Se hace constar que <strong>${escapeHtml(details.alumno)}</strong> ha completado la formación <strong>${escapeHtml(details.curso)}</strong>, con un progreso registrado del ${progress}% en la plataforma.</p>
+             <p>Este documento acredita los datos de seguimiento disponibles en la plataforma y no sustituye, por sí solo, a los certificados oficiales que deban emitirse conforme a los requisitos aplicables.</p>`
+          : `<h2>Resumen académico</h2><p>Lecciones completadas: ${completedLessons}. Tiempo registrado en sesiones: ${escapeHtml(details.tiempo_sesiones)}. Actividad registrada en lecciones: ${escapeHtml(details.actividad_lecciones)}.</p>
+             <p>FUNDAE: ${details.fundae ? "Sí" : "No"} · Estado: ${escapeHtml(details.estado_fundae)} · Horas previstas: ${plannedHours || "—"}.</p>`}
+        ${section("Tutorías", tutoriaItems.map((item) => `<p><strong>${escapeHtml(formatDateTime(item.fecha))}</strong> · ${escapeHtml(item.modalidad)}<br/>${escapeHtml(item.contenido)}${item.acuerdos ? `<br/><em>Acuerdos:</em> ${escapeHtml(item.acuerdos)}` : ""}</p>`).join(""))}
+        ${section("Observaciones", observationItems.filter((item) => !item.privada).map((item) => `<p><strong>${escapeHtml(formatDateTime(item.fecha))}</strong> · ${escapeHtml(item.tipo)}<br/>${escapeHtml(item.observacion)}</p>`).join(""))}
+        ${section("Evaluaciones", attemptItems.map((item) => `<p>${escapeHtml(quizMap.get(item.quiz_id)?.title || "Cuestionario")} · ${escapeHtml(item.score ?? "—")}% · ${item.passed ? "Aprobado" : "No aprobado"}</p>`).join(""))}
+        <div class="signature"><div>Firma y sello<br/>Academia Mente Abierta</div><div>Firma del/de la alumno/a</div></div>
+        <p class="muted">Documento generado desde el sistema de seguimiento de Academia Mente Abierta. Puede imprimirlo o guardarlo como PDF desde el navegador.</p>
+        </body></html>`;
+
+      if (printWindow) {
+        printWindow.document.open();
+        printWindow.document.write(printable);
+        printWindow.document.close();
+        printWindow.focus();
+        setTimeout(() => printWindow.print(), 400);
+      } else {
+        setError("El documento se ha registrado, pero el navegador ha bloqueado la ventana de impresión. Permite las ventanas emergentes para guardarlo como PDF.");
+      }
+      setDocumentTitle("");
+      await loadData(true);
+    } catch (err: any) {
+      if (printWindow && !printWindow.closed) printWindow.close();
+      setError(err?.message || "No se ha podido generar el documento.");
+    } finally {
+      setSavingRecord(false);
+    }
+  };
 
   const exportEnrollments = () => {
     const rows: any[][] = [
@@ -1012,6 +1305,7 @@ export default function SeguimientoPage() {
             ["alumnos", "Alumnos"],
             ["matriculas", "Matrículas y cursos"],
             ["fundae", "Seguimiento FUNDAE"],
+            ["tutorias", "Tutorías y documentos"],
           ].map(([key, label]) => (
             <button
               key={key}
@@ -1953,12 +2247,164 @@ export default function SeguimientoPage() {
           </div>
         )}
 
+        {/* TUTORÍAS, OBSERVACIONES, INFORMES Y CERTIFICADOS */}
+
+        {activeTab === "tutorias" && (
+          <div className="space-y-5">
+            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <h2 className="text-lg font-bold text-slate-900">Seguimiento individual</h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Selecciona una matrícula para registrar tutorías, observaciones y emitir documentos.
+              </p>
+              <select
+                value={selectedEnrollmentId}
+                onChange={(e) => setSelectedEnrollmentId(e.target.value)}
+                className="mt-4 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm"
+              >
+                <option value="">Selecciona alumno y matrícula...</option>
+                {data.enrollments.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {studentName(item.user_id)} · {courseName(item.course_id)}
+                    {item.fundae_enabled ? " · FUNDAE" : ""}
+                  </option>
+                ))}
+              </select>
+              {selectedEnrollment && (
+                <div className="mt-4 grid gap-3 rounded-xl bg-indigo-50 p-4 sm:grid-cols-3">
+                  <div><p className="text-xs text-indigo-700">Alumno/a</p><p className="font-semibold text-indigo-950">{selectedEnrollmentStudent?.nombre || selectedEnrollmentStudent?.email}</p></div>
+                  <div><p className="text-xs text-indigo-700">Curso</p><p className="font-semibold text-indigo-950">{courseName(selectedEnrollment.course_id)}</p></div>
+                  <div><p className="text-xs text-indigo-700">Progreso</p><p className="font-semibold text-indigo-950">{getEnrollmentProgress(selectedEnrollment.id)}%</p></div>
+                </div>
+              )}
+            </section>
+
+            {selectedEnrollment && (
+              <>
+                <div className="grid gap-5 xl:grid-cols-2">
+                  <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <h3 className="font-bold text-slate-900">Registrar tutoría</h3>
+                    <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                      <label className="text-sm text-slate-600">Fecha y hora
+                        <input type="datetime-local" value={tutoriaForm.fecha} onChange={(e) => setTutoriaForm({...tutoriaForm, fecha:e.target.value})} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2"/>
+                      </label>
+                      <label className="text-sm text-slate-600">Duración (minutos)
+                        <input type="number" min="0" value={tutoriaForm.duracion_minutos} onChange={(e) => setTutoriaForm({...tutoriaForm, duracion_minutos:e.target.value})} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2"/>
+                      </label>
+                      <label className="text-sm text-slate-600">Modalidad
+                        <select value={tutoriaForm.modalidad} onChange={(e) => setTutoriaForm({...tutoriaForm, modalidad:e.target.value})} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2">
+                          <option value="online">Online</option><option value="telefono">Teléfono</option><option value="presencial">Presencial</option><option value="email">Email</option><option value="otra">Otra</option>
+                        </select>
+                      </label>
+                      <label className="text-sm text-slate-600">Motivo
+                        <input value={tutoriaForm.motivo} onChange={(e) => setTutoriaForm({...tutoriaForm, motivo:e.target.value})} placeholder="Motivo de la tutoría" className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2"/>
+                      </label>
+                    </div>
+                    <label className="mt-3 block text-sm text-slate-600">Contenido de la tutoría *
+                      <textarea value={tutoriaForm.contenido} onChange={(e) => setTutoriaForm({...tutoriaForm, contenido:e.target.value})} rows={4} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2" placeholder="Temas tratados, dudas resueltas, orientación..."/>
+                    </label>
+                    <label className="mt-3 block text-sm text-slate-600">Acuerdos y próximos pasos
+                      <textarea value={tutoriaForm.acuerdos} onChange={(e) => setTutoriaForm({...tutoriaForm, acuerdos:e.target.value})} rows={2} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2"/>
+                    </label>
+                    <label className="mt-3 block text-sm text-slate-600">Resultado
+                      <textarea value={tutoriaForm.resultado} onChange={(e) => setTutoriaForm({...tutoriaForm, resultado:e.target.value})} rows={2} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2"/>
+                    </label>
+                    <button disabled={savingRecord || !tutoriaForm.contenido.trim()} onClick={saveTutoria} className="mt-4 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
+                      {savingRecord ? "Guardando..." : "Guardar tutoría"}
+                    </button>
+                  </section>
+
+                  <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <h3 className="font-bold text-slate-900">Añadir observación</h3>
+                    <label className="mt-4 block text-sm text-slate-600">Tipo
+                      <select value={observacionForm.tipo} onChange={(e) => setObservacionForm({...observacionForm, tipo:e.target.value})} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2">
+                        <option value="seguimiento">Seguimiento</option><option value="academica">Académica</option><option value="asistencia">Asistencia</option><option value="incidencia">Incidencia</option><option value="comunicacion">Comunicación</option><option value="acuerdo">Acuerdo</option><option value="otra">Otra</option>
+                      </select>
+                    </label>
+                    <label className="mt-3 block text-sm text-slate-600">Observación *
+                      <textarea value={observacionForm.observacion} onChange={(e) => setObservacionForm({...observacionForm, observacion:e.target.value})} rows={7} className="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2" placeholder="Anota la observación de seguimiento..."/>
+                    </label>
+                    <label className="mt-3 flex items-center gap-2 text-sm text-slate-600">
+                      <input type="checkbox" checked={observacionForm.privada} onChange={(e) => setObservacionForm({...observacionForm, privada:e.target.checked})}/>
+                      Observación interna (no aparece en documentos emitidos)
+                    </label>
+                    <button disabled={savingRecord || !observacionForm.observacion.trim()} onClick={saveObservacion} className="mt-4 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">
+                      {savingRecord ? "Guardando..." : "Guardar observación"}
+                    </button>
+                  </section>
+                </div>
+
+                <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <h3 className="font-bold text-slate-900">Historial de tutorías y observaciones</h3>
+                  <div className="mt-4 grid gap-5 lg:grid-cols-2">
+                    <div>
+                      <h4 className="mb-2 text-sm font-semibold text-slate-700">Tutorías ({data.tutorias.filter(x => x.enrollment_id === selectedEnrollment.id).length})</h4>
+                      <div className="space-y-3">
+                        {data.tutorias.filter(x => x.enrollment_id === selectedEnrollment.id).map(item => (
+                          <article key={item.id} className="rounded-xl bg-slate-50 p-3">
+                            <div className="flex flex-wrap justify-between gap-2"><strong className="text-sm">{formatDateTime(item.fecha)}</strong><span className="text-xs text-slate-500">{item.modalidad} · {item.duracion_minutos || 0} min</span></div>
+                            {item.motivo && <p className="mt-1 text-xs text-slate-500">Motivo: {item.motivo}</p>}
+                            <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">{item.contenido}</p>
+                            {item.acuerdos && <p className="mt-2 text-sm text-slate-600"><strong>Acuerdos:</strong> {item.acuerdos}</p>}
+                            {item.resultado && <p className="mt-1 text-sm text-slate-600"><strong>Resultado:</strong> {item.resultado}</p>}
+                          </article>
+                        ))}
+                        {!data.tutorias.some(x => x.enrollment_id === selectedEnrollment.id) && <p className="text-sm text-slate-400">Todavía no hay tutorías registradas.</p>}
+                      </div>
+                    </div>
+                    <div>
+                      <h4 className="mb-2 text-sm font-semibold text-slate-700">Observaciones ({data.observaciones.filter(x => x.enrollment_id === selectedEnrollment.id).length})</h4>
+                      <div className="space-y-3">
+                        {data.observaciones.filter(x => x.enrollment_id === selectedEnrollment.id).map(item => (
+                          <article key={item.id} className="rounded-xl bg-slate-50 p-3">
+                            <div className="flex flex-wrap justify-between gap-2"><strong className="text-sm">{statusLabel(item.tipo)}</strong><span className="text-xs text-slate-500">{formatDateTime(item.fecha)} · {item.privada ? "Interna" : "Compartible"}</span></div>
+                            <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">{item.observacion}</p>
+                          </article>
+                        ))}
+                        {!data.observaciones.some(x => x.enrollment_id === selectedEnrollment.id) && <p className="text-sm text-slate-400">Todavía no hay observaciones registradas.</p>}
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                  <h3 className="font-bold text-slate-900">Informes y certificados</h3>
+                  <p className="mt-1 text-sm text-slate-500">Los documentos se registran en el historial y se abren en una ventana imprimible. Desde el diálogo del navegador puedes elegir «Guardar como PDF».</p>
+                  <input value={documentTitle} onChange={(e) => setDocumentTitle(e.target.value)} placeholder="Título personalizado (opcional)" className="mt-4 w-full rounded-xl border border-slate-200 px-4 py-3 text-sm"/>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <button disabled={savingRecord} onClick={() => createFundaeDocument("informe")} className="rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-50">Generar informe de seguimiento</button>
+                    <button disabled={savingRecord || (selectedEnrollment.status !== "completed" && getEnrollmentProgress(selectedEnrollment.id) < 100)} onClick={() => createFundaeDocument("certificado")} className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-800 disabled:cursor-not-allowed disabled:opacity-40">Emitir certificado de aprovechamiento</button>
+                  </div>
+                  <p className="mt-2 text-xs text-slate-400">El certificado solo se habilita si la matrícula figura como completada o el progreso académico alcanza el 100 %. Revisa siempre los requisitos aplicables antes de utilizarlo como justificante oficial.</p>
+                  <div className="mt-5 border-t border-slate-100 pt-4">
+                    <h4 className="text-sm font-semibold text-slate-700">Documentos emitidos</h4>
+                    <div className="mt-3 space-y-2">
+                      {data.documentos.filter(x => x.enrollment_id === selectedEnrollment.id).map(doc => (
+                        <div key={doc.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-slate-50 p-3">
+                          <div><p className="text-sm font-semibold text-slate-800">{doc.titulo}</p><p className="text-xs text-slate-500">{doc.tipo === "informe" ? "Informe" : "Certificado"} · {doc.numero_documento || "Sin número"} · {formatDate(doc.fecha_emision)} · {statusLabel(doc.estado)}</p></div>
+                          <button onClick={() => {
+                            const payload = doc.datos_documento || {};
+                            const win = window.open("", "_blank");
+                            if (!win) { setError("Permite las ventanas emergentes para abrir el documento."); return; }
+                            win.document.write(`<html lang="es"><head><meta charset="utf-8"/><title>${escapeHtml(doc.titulo)}</title><style>body{font-family:Arial;margin:40px;color:#172033;line-height:1.5}h1,h2{color:#312e81} .muted{color:#64748b;font-size:12px}</style></head><body><p class="muted">ACADEMIA MENTE ABIERTA</p><h1>${escapeHtml(doc.titulo)}</h1><p class="muted">${escapeHtml(doc.numero_documento)} · ${escapeHtml(formatDate(doc.fecha_emision))}</p><h2>${escapeHtml(payload.alumno || "")}</h2><p>Curso: ${escapeHtml(payload.curso || "")}</p><p>Progreso: ${escapeHtml(payload.progreso ?? 0)}%</p><p>Estado matrícula: ${escapeHtml(payload.estado_matricula || "")}</p><p>Horas previstas: ${escapeHtml(payload.horas_previstas ?? "—")}</p><p>Lecciones completadas: ${escapeHtml(payload.lecciones_completadas ?? 0)}</p><p>Tiempo registrado: ${escapeHtml(payload.tiempo_sesiones || "")}</p><p class="muted">Documento recuperado del historial. Imprime o guarda como PDF desde el navegador.</p></body></html>`);
+                            win.document.close(); win.focus(); setTimeout(() => win.print(), 400);
+                          }} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700">Abrir / imprimir</button>
+                        </div>
+                      ))}
+                      {!data.documentos.some(x => x.enrollment_id === selectedEnrollment.id) && <p className="text-sm text-slate-400">Todavía no se han emitido documentos para esta matrícula.</p>}
+                    </div>
+                  </div>
+                </section>
+              </>
+            )}
+          </div>
+        )}
+
         {/* INFORMACIÓN SOBRE LOS DATOS */}
 
         <footer className="border-t border-slate-200 pt-4 text-xs leading-5 text-slate-400">
           Academia Mente Abierta · Panel de seguimiento académico.
           Los datos se consultan desde las matrículas, el progreso de lecciones,
-          las sesiones, los cuestionarios y los campos FUNDAE existentes.
+          las sesiones, los cuestionarios, tutorías, observaciones y documentos FUNDAE.
         </footer>
       </div>
     </main>
