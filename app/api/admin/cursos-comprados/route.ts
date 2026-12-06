@@ -15,6 +15,11 @@ function respuestaError(error: string, status = 400, detalle?: string) {
   );
 }
 
+function fechaValida(fecha: string) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(fecha) &&
+    !Number.isNaN(Date.parse(`${fecha}T00:00:00Z`));
+}
+
 export async function POST(req: Request) {
   let compraCreada = false;
   let compraId: string | null = null;
@@ -24,10 +29,7 @@ export async function POST(req: Request) {
     const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
     if (!supabaseUrl || !serviceRoleKey) {
-      return respuestaError(
-        "Faltan las variables de entorno de Supabase",
-        500
-      );
+      return respuestaError("Faltan las variables de entorno de Supabase", 500);
     }
 
     const supabaseAdmin = createClient(
@@ -41,7 +43,10 @@ export async function POST(req: Request) {
       }
     );
 
-    // Comprobar sesión y permisos de administrador
+    // ======================================
+    // AUTORIZACIÓN
+    // ======================================
+
     const authorization = req.headers.get("Authorization");
 
     if (!authorization?.startsWith("Bearer ")) {
@@ -67,27 +72,100 @@ export async function POST(req: Request) {
         .single();
 
     if (adminError || admin?.role !== "admin") {
-      return respuestaError(
-        "No tienes permisos para realizar esta acción",
-        403
-      );
+      return respuestaError("No tienes permisos para realizar esta acción", 403);
     }
 
-    // Recibir datos
+    // ======================================
+    // RECIBIR Y VALIDAR DATOS
+    // ======================================
+
     const body = await req.json();
 
     const user_id = String(body.user_id || "").trim();
     const curso = String(body.curso || "").trim();
     const classroom_url = String(body.classroom_url || "").trim();
 
+    const tipo_cliente = body.tipo_cliente || "particular";
+    const fundae_enabled = body.fundae_enabled === true;
+
+    const razon_social = String(body.razon_social || "").trim();
+    const cif = String(body.cif || "")
+      .trim()
+      .toUpperCase()
+      .replace(/[\s-]/g, "");
+
+    const contacto_nombre = String(body.contacto_nombre || "").trim();
+    const contacto_email = String(body.contacto_email || "").trim();
+    const contacto_telefono = String(body.contacto_telefono || "").trim();
+
+    const fundae_start_date = body.fundae_start_date || null;
+    const fundae_end_date = body.fundae_end_date || null;
+
+    const fundae_planned_hours =
+      body.fundae_planned_hours === "" ||
+      body.fundae_planned_hours == null
+        ? null
+        : Number(body.fundae_planned_hours);
+
+    const fundae_tutor_observations =
+      String(body.fundae_tutor_observations || "").trim() || null;
+
     if (!user_id || !curso) {
+      return respuestaError("Debes seleccionar un alumno y un curso");
+    }
+
+    if (!["particular", "empresa"].includes(tipo_cliente)) {
+      return respuestaError("El tipo de cliente no es válido");
+    }
+
+    if (fundae_enabled && tipo_cliente !== "empresa") {
       return respuestaError(
-        "Debes seleccionar un alumno y un curso"
+        "La formación FUNDAE debe estar vinculada a una empresa"
       );
     }
 
-    // Classroom es opcional.
-    // Si se introduce un enlace, debe ser HTTPS y pertenecer a Google Classroom.
+    if (tipo_cliente === "empresa" && (!razon_social || !cif)) {
+      return respuestaError(
+        "Para matricular mediante empresa debes indicar razón social y CIF"
+      );
+    }
+
+    if (
+      fundae_start_date &&
+      !fechaValida(fundae_start_date)
+    ) {
+      return respuestaError("La fecha de inicio FUNDAE no es válida");
+    }
+
+    if (
+      fundae_end_date &&
+      !fechaValida(fundae_end_date)
+    ) {
+      return respuestaError("La fecha de finalización FUNDAE no es válida");
+    }
+
+    if (
+      fundae_start_date &&
+      fundae_end_date &&
+      fundae_end_date < fundae_start_date
+    ) {
+      return respuestaError(
+        "La fecha de finalización no puede ser anterior a la de inicio"
+      );
+    }
+
+    if (
+      fundae_enabled &&
+      fundae_planned_hours !== null &&
+      (!Number.isFinite(fundae_planned_hours) || fundae_planned_hours <= 0)
+    ) {
+      return respuestaError("Las horas FUNDAE deben ser mayores que cero");
+    }
+
+    // ======================================
+    // VALIDAR CLASSROOM
+    // ======================================
+
     if (classroom_url) {
       try {
         const url = new URL(classroom_url);
@@ -100,19 +178,20 @@ export async function POST(req: Request) {
           )
         ) {
           return respuestaError(
-            "Introduce un enlace HTTPS válido de Google Classroom",
-            400
+            "Introduce un enlace HTTPS válido de Google Classroom"
           );
         }
       } catch {
         return respuestaError(
-          "El enlace de Classroom no tiene un formato válido",
-          400
+          "El enlace de Classroom no tiene un formato válido"
         );
       }
     }
 
-    // Comprobar que el usuario seleccionado es alumno
+    // ======================================
+    // COMPROBAR ALUMNO
+    // ======================================
+
     const { data: alumno, error: alumnoError } =
       await supabaseAdmin
         .from("profiles")
@@ -127,7 +206,10 @@ export async function POST(req: Request) {
       );
     }
 
-    // Buscar curso
+    // ======================================
+    // BUSCAR CURSO
+    // ======================================
+
     const { data: cursoData, error: cursoError } =
       await supabaseAdmin
         .from("courses")
@@ -143,7 +225,45 @@ export async function POST(req: Request) {
       );
     }
 
-    // Buscar compra existente del alumno
+    // ======================================
+    // CREAR O RECUPERAR EMPRESA
+    // ======================================
+
+    let empresaId: string | null = null;
+
+    if (tipo_cliente === "empresa") {
+      const { data: empresa, error: empresaError } =
+        await supabaseAdmin
+          .from("empresas")
+          .upsert(
+            {
+              razon_social,
+              cif,
+              contacto_nombre: contacto_nombre || null,
+              contacto_email: contacto_email || null,
+              contacto_telefono: contacto_telefono || null,
+              updated_at: new Date().toISOString(),
+            },
+            { onConflict: "cif" }
+          )
+          .select("id")
+          .single();
+
+      if (empresaError || !empresa) {
+        return respuestaError(
+          "No se ha podido registrar o recuperar la empresa",
+          500,
+          empresaError?.message
+        );
+      }
+
+      empresaId = empresa.id;
+    }
+
+    // ======================================
+    // CREAR O RECUPERAR COMPRA
+    // ======================================
+
     const { data: compraExistente, error: compraSearchError } =
       await supabaseAdmin
         .from("cursos_comprados")
@@ -160,7 +280,6 @@ export async function POST(req: Request) {
       );
     }
 
-    // Crear o actualizar compra
     if (compraExistente) {
       compraId = compraExistente.id;
 
@@ -192,6 +311,7 @@ export async function POST(req: Request) {
           .insert({
             user_id,
             curso,
+            course_id: cursoData.id,
             classroom_url: classroom_url || null,
           })
           .select("id")
@@ -209,7 +329,31 @@ export async function POST(req: Request) {
       compraCreada = true;
     }
 
-    // Buscar matrícula más reciente
+    // ======================================
+    // DATOS DE LA MATRÍCULA
+    // ======================================
+
+    const datosMatricula = {
+      purchase_id: compraId,
+      enrollment_type: "manual",
+      tipo_cliente,
+      empresa_id: empresaId,
+      fundae_enabled,
+      fundae_start_date: fundae_enabled ? fundae_start_date : null,
+      fundae_end_date: fundae_enabled ? fundae_end_date : null,
+      fundae_planned_hours: fundae_enabled
+        ? fundae_planned_hours
+        : null,
+      fundae_tutor_observations: fundae_enabled
+        ? fundae_tutor_observations
+        : null,
+      fundae_status: fundae_enabled ? "pendiente" : null,
+    };
+
+    // ======================================
+    // BUSCAR MATRÍCULA EXISTENTE
+    // ======================================
+
     const { data: matricula, error: matriculaError } =
       await supabaseAdmin
         .from("enrollments")
@@ -237,19 +381,20 @@ export async function POST(req: Request) {
 
     const ahora = new Date().toISOString();
 
-    // Si ya existe una matrícula activa, conservarla
+    // ======================================
+    // MATRÍCULA ACTIVA: ACTUALIZAR
+    // ======================================
+
     if (matricula?.status === "active") {
       const { error: updateMatriculaError } =
         await supabaseAdmin
           .from("enrollments")
-          .update({
-            purchase_id: compraId,
-          })
+          .update(datosMatricula)
           .eq("id", matricula.id);
 
       if (updateMatriculaError) {
         return respuestaError(
-          "No se ha podido vincular la matrícula con la compra",
+          "No se ha podido actualizar la matrícula",
           500,
           updateMatriculaError.message
         );
@@ -257,7 +402,7 @@ export async function POST(req: Request) {
 
       return NextResponse.json({
         success: true,
-        message: "El alumno ya tenía este curso activo. Se ha comprobado su vinculación.",
+        message: "Matrícula actualizada correctamente",
         alumno_id: user_id,
         curso_id: cursoData.id,
         compra_id: compraId,
@@ -266,14 +411,16 @@ export async function POST(req: Request) {
       });
     }
 
-    // Reactivar matrícula anterior si existe
+    // ======================================
+    // REACTIVAR MATRÍCULA
+    // ======================================
+
     if (matricula) {
       const { error: reactivarError } =
         await supabaseAdmin
           .from("enrollments")
           .update({
-            purchase_id: compraId,
-            enrollment_type: "manual",
+            ...datosMatricula,
             status: "active",
             start_date: ahora,
             end_date: null,
@@ -299,15 +446,17 @@ export async function POST(req: Request) {
       });
     }
 
-    // Crear matrícula nueva
+    // ======================================
+    // CREAR MATRÍCULA NUEVA
+    // ======================================
+
     const { data: nuevaMatricula, error: crearMatriculaError } =
       await supabaseAdmin
         .from("enrollments")
         .insert({
           user_id,
           course_id: cursoData.id,
-          purchase_id: compraId,
-          enrollment_type: "manual",
+          ...datosMatricula,
           status: "active",
           start_date: ahora,
           end_date: null,
