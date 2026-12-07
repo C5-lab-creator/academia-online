@@ -40,6 +40,7 @@ type Leccion = {
   video_url: string | null;
   duration_minutes: number;
   is_published: boolean;
+  pdf_path: string | null;
 };
 
 type Modulo = {
@@ -142,6 +143,7 @@ type SesionCurso = {
   last_activity_at: string;
   status: "active" | "completed" | "interrupted";
 };
+
 
 // ==========================================
 // UTILIDAD
@@ -2208,7 +2210,7 @@ async function reanudarSesionActividad() {
                       </div>
 
                       {/* CUESTIONARIOS DEL CURSO */}
-                      {!esAdmin && activo && curso.quizzes.length > 0 && (
+                      {!esAdmin && activo && (
                         <section style={{
                           marginTop: 25,
                           padding: 18,
@@ -2217,35 +2219,44 @@ async function reanudarSesionActividad() {
                           background: "#eef2ff",
                         }}>
                           <h3 style={{ marginTop: 0 }}>📝 Cuestionarios y evaluaciones</h3>
-                          {curso.quizzes.map((quiz) => (
-                            <div key={quiz.id} style={{
-                              marginTop: 12,
-                              padding: 15,
-                              borderRadius: 9,
-                              border: "1px solid #e0e7ff",
-                              background: "white",
-                            }}>
-                              <strong>{quiz.title}</strong>
-                              {quiz.description && <p>{quiz.description}</p>}
-                              <p style={{ color: "#64748b", fontSize: 13 }}>
-                                {quiz.questions.length} preguntas · Nota mínima: {quiz.passing_score}%
-                                {quiz.max_attempts
-                                  ? ` · Máximo ${quiz.max_attempts} intentos`
-                                  : " · Intentos ilimitados"}
-                              </p>
-                              <button
-                                type="button"
-                                onClick={() => abrirCuestionario(quiz)}
-                                disabled={quiz.questions.length === 0}
-                                style={{
-                                  ...boton,
-                                  background: quiz.questions.length ? "#4f46e5" : "#94a3b8",
-                                }}
-                              >
-                                Realizar cuestionario
-                              </button>
-                            </div>
-                          ))}
+
+                          {curso.quizzes.length === 0 ? (
+                            <p style={{ marginBottom: 0, color: "#64748b" }}>
+                              Todavía no hay cuestionarios publicados para este curso.
+                            </p>
+                          ) : (
+                            curso.quizzes.map((quiz) => (
+                              <div key={quiz.id} style={{
+                                marginTop: 12,
+                                padding: 15,
+                                borderRadius: 9,
+                                border: "1px solid #e0e7ff",
+                                background: "white",
+                              }}>
+                                <strong>{quiz.title}</strong>
+                                {quiz.description && <p>{quiz.description}</p>}
+                                <p style={{ color: "#64748b", fontSize: 13 }}>
+                                  {quiz.questions.length} preguntas · Nota mínima: {quiz.passing_score}%
+                                  {quiz.max_attempts
+                                    ? ` · Máximo ${quiz.max_attempts} intentos`
+                                    : " · Intentos ilimitados"}
+                                </p>
+                                <button
+                                  type="button"
+                                  onClick={() => abrirCuestionario(quiz)}
+                                  disabled={quiz.questions.length === 0}
+                                  style={{
+                                    ...boton,
+                                    background: quiz.questions.length ? "#4f46e5" : "#94a3b8",
+                                  }}
+                                >
+                                  {quiz.questions.length > 0
+                                    ? "Realizar cuestionario"
+                                    : "Cuestionario sin preguntas"}
+                                </button>
+                              </div>
+                            ))
+                          )}
                         </section>
                       )}
                     </div>
@@ -2570,6 +2581,53 @@ onClick={() => {
                 }}
               />
             )}
+
+{/* PDF DE LA LECCIÓN */}
+{leccionActiva.pdf_path && (
+  <section style={{
+    marginTop: 22,
+    padding: 16,
+    border: "1px solid #cbd5e1",
+    borderRadius: 12,
+    background: "#f8fafc",
+  }}>
+    <h3 style={{ marginTop: 0 }}>📄 Material de la lección</h3>
+
+    {(() => {
+      const pdfUrl = /^https?:\/\//i.test(leccionActiva.pdf_path)
+        ? leccionActiva.pdf_path
+        : supabase.storage
+            .from("lecciones-pdf")
+            .getPublicUrl(leccionActiva.pdf_path)
+            .data.publicUrl;
+
+      return (
+        <>
+          <iframe
+            src={pdfUrl}
+            title={`PDF: ${leccionActiva.title}`}
+            style={{
+              width: "100%",
+              height: 600,
+              border: "1px solid #cbd5e1",
+              borderRadius: 8,
+              background: "white",
+            }}
+          />
+
+          <a
+            href={pdfUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ ...boton, marginTop: 12 }}
+          >
+            Abrir o descargar PDF ↗
+          </a>
+        </>
+      );
+    })()}
+  </section>
+)}
 
             <div style={{
               whiteSpace: "pre-wrap",
