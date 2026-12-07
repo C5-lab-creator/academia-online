@@ -35,6 +35,7 @@ type Leccion = {
   duration_minutes: number;
   position: number;
   is_published: boolean;
+  pdf_path: string | null;
 };
 
 type Cuestionario = {
@@ -132,6 +133,11 @@ export default function AdminAulaVirtual() {
   const [videoLeccion, setVideoLeccion] = useState("");
   const [duracionLeccion, setDuracionLeccion] = useState("15");
   const [editandoLeccion, setEditandoLeccion] = useState<string | null>(null);
+
+  // PDF DE LAS LECCIONES
+  const [pdfLeccion, setPdfLeccion] = useState<File | null>(null);
+  const [quitarPdfLeccion, setQuitarPdfLeccion] = useState(false);
+  const [pdfActual, setPdfActual] = useState<string | null>(null);
 
   // ==========================================
   // CUESTIONARIOS
@@ -368,6 +374,10 @@ export default function AdminAulaVirtual() {
     setVideoLeccion("");
     setDuracionLeccion("15");
     setEditandoLeccion(null);
+
+    setPdfLeccion(null);
+    setQuitarPdfLeccion(false);
+    setPdfActual(null);
   }
 
   function limpiarCuestionario() {
@@ -462,6 +472,18 @@ export default function AdminAulaVirtual() {
     setError("");
     setGuardando(true);
 
+    // Recuperar rutas PDF antes de eliminar las lecciones.
+    const { data: leccionesDelModulo, error: errorConsulta } = await supabase
+      .from("lessons")
+      .select("pdf_path")
+      .eq("module_id", m.id);
+
+    if (errorConsulta) {
+      setError(errorConsulta.message);
+      setGuardando(false);
+      return;
+    }
+
     const { error: errorLecciones } = await supabase
       .from("lessons")
       .delete()
@@ -471,6 +493,21 @@ export default function AdminAulaVirtual() {
       setError(errorLecciones.message);
       setGuardando(false);
       return;
+    }
+
+    // Eliminar los PDF del almacenamiento.
+    const rutasPdf = (leccionesDelModulo || [])
+      .map((l) => l.pdf_path)
+      .filter((ruta): ruta is string => Boolean(ruta));
+
+    if (rutasPdf.length > 0) {
+      const { error: errorPdf } = await supabase.storage
+        .from("lecciones-pdf")
+        .remove(rutasPdf);
+
+      if (errorPdf) {
+        console.error("Error eliminando algunos PDF:", errorPdf.message);
+      }
     }
 
     const { error } = await supabase
@@ -499,7 +536,7 @@ export default function AdminAulaVirtual() {
   }
 
   // ==========================================
-  // GESTIÓN DE LECCIONES
+  // GESTIÓN DE LECCIONES Y PDF
   // ==========================================
 
   async function guardarLeccion(e: FormEvent<HTMLFormElement>) {
@@ -517,8 +554,21 @@ export default function AdminAulaVirtual() {
       return;
     }
 
+    if (pdfLeccion) {
+      if (pdfLeccion.type !== "application/pdf") {
+        setError("El archivo seleccionado debe ser un PDF.");
+        return;
+      }
+
+      if (pdfLeccion.size > 20 * 1024 * 1024) {
+        setError("El PDF no puede superar los 20 MB.");
+        return;
+      }
+    }
+
     setGuardando(true);
     setError("");
+    setMensaje("");
 
     const datos = {
       title: tituloLeccion.trim(),
@@ -528,26 +578,140 @@ export default function AdminAulaVirtual() {
       duration_minutes: duracion,
     };
 
-    const resultado = editandoLeccion
-      ? await supabase
-          .from("lessons")
-          .update(datos)
-          .eq("id", editandoLeccion)
-      : await supabase.from("lessons").insert({
+    let lessonId = editandoLeccion;
+    const rutaAnterior = pdfActual;
+
+    // Crear o actualizar la lección.
+    if (editandoLeccion) {
+      const { error } = await supabase
+        .from("lessons")
+        .update(datos)
+        .eq("id", editandoLeccion);
+
+      if (error) {
+        setError("Error actualizando la lección: " + error.message);
+        setGuardando(false);
+        return;
+      }
+    } else {
+      const { data, error } = await supabase
+        .from("lessons")
+        .insert({
           ...datos,
           module_id: moduloId,
           position: lecciones.length + 1,
           is_published: false,
-        });
+        })
+        .select("id")
+        .single();
 
-    setGuardando(false);
+      if (error || !data) {
+        setError(
+          "Error creando la lección: " +
+            (error?.message || "No se obtuvo el identificador.")
+        );
+        setGuardando(false);
+        return;
+      }
 
-    if (resultado.error) {
-      setError(resultado.error.message);
+      lessonId = data.id;
+    }
+
+    if (!lessonId) {
+      setError("No se pudo obtener el identificador de la lección.");
+      setGuardando(false);
       return;
     }
 
+    // Subir PDF nuevo.
+    if (pdfLeccion) {
+      const nombreSeguro = pdfLeccion.name
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-zA-Z0-9._-]/g, "_");
+
+      const nuevaRuta =
+        `${moduloId}/${lessonId}/${Date.now()}-${nombreSeguro}`;
+
+      const { error: errorSubida } = await supabase.storage
+        .from("lecciones-pdf")
+        .upload(nuevaRuta, pdfLeccion, {
+          contentType: "application/pdf",
+          upsert: false,
+        });
+
+      if (errorSubida) {
+        setError(
+          "La lección se guardó, pero no se pudo subir el PDF: " +
+            errorSubida.message
+        );
+        setGuardando(false);
+        await seleccionarModulo(moduloId);
+        return;
+      }
+
+      // Guardar ruta del PDF.
+      const { error: errorRuta } = await supabase
+        .from("lessons")
+        .update({ pdf_path: nuevaRuta })
+        .eq("id", lessonId);
+
+      if (errorRuta) {
+        await supabase.storage
+          .from("lecciones-pdf")
+          .remove([nuevaRuta]);
+
+        setError(
+          "El PDF se subió, pero no se pudo guardar su ruta: " +
+            errorRuta.message
+        );
+        setGuardando(false);
+        return;
+      }
+
+      // Borrar el PDF anterior una vez guardado el nuevo.
+      if (rutaAnterior) {
+        const { error: errorEliminarAnterior } = await supabase.storage
+          .from("lecciones-pdf")
+          .remove([rutaAnterior]);
+
+        if (errorEliminarAnterior) {
+          console.error(
+            "No se pudo eliminar el PDF anterior:",
+            errorEliminarAnterior.message
+          );
+        }
+      }
+    }
+
+    // Quitar el PDF existente.
+    else if (quitarPdfLeccion && rutaAnterior) {
+      const { error: errorRuta } = await supabase
+        .from("lessons")
+        .update({ pdf_path: null })
+        .eq("id", lessonId);
+
+      if (errorRuta) {
+        setError("No se pudo quitar el PDF: " + errorRuta.message);
+        setGuardando(false);
+        return;
+      }
+
+      const { error: errorEliminar } = await supabase.storage
+        .from("lecciones-pdf")
+        .remove([rutaAnterior]);
+
+      if (errorEliminar) {
+        console.error(
+          "No se pudo eliminar el archivo PDF:",
+          errorEliminar.message
+        );
+      }
+    }
+
+    setGuardando(false);
     limpiarLeccion();
+    setMensaje("Lección guardada correctamente.");
     await seleccionarModulo(moduloId);
   }
 
@@ -557,7 +721,12 @@ export default function AdminAulaVirtual() {
     setContenidoLeccion(l.content || "");
     setVideoLeccion(l.video_url || "");
     setDuracionLeccion(String(l.duration_minutes));
+
     setEditandoLeccion(l.id);
+    setPdfActual(l.pdf_path || null);
+    setPdfLeccion(null);
+    setQuitarPdfLeccion(false);
+
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -578,6 +747,9 @@ export default function AdminAulaVirtual() {
   async function borrarLeccion(l: Leccion) {
     if (!confirm(`¿Eliminar la lección "${l.title}"?`)) return;
 
+    setGuardando(true);
+    setError("");
+
     const { error } = await supabase
       .from("lessons")
       .delete()
@@ -585,9 +757,22 @@ export default function AdminAulaVirtual() {
 
     if (error) {
       setError(error.message);
+      setGuardando(false);
       return;
     }
 
+    if (l.pdf_path) {
+      const { error: errorPdf } = await supabase.storage
+        .from("lecciones-pdf")
+        .remove([l.pdf_path]);
+
+      if (errorPdf) {
+        console.error("No se pudo eliminar el PDF:", errorPdf.message);
+      }
+    }
+
+    setGuardando(false);
+    setMensaje("Lección eliminada correctamente.");
     await seleccionarModulo(moduloId);
   }
 
@@ -834,56 +1019,55 @@ export default function AdminAulaVirtual() {
   // GUARDAR RESPUESTA CORRECTA
   // ==========================================
 
-async function guardarRespuestaCorrecta(
-  preguntaId: string,
-  respuesta: string
-) {
-  if (!preguntaId || !respuesta) {
-    return new Error("Falta el identificador de la pregunta o la respuesta correcta.");
-  }
+  async function guardarRespuestaCorrecta(
+    preguntaId: string,
+    respuesta: string
+  ) {
+    if (!preguntaId || !respuesta) {
+      return new Error(
+        "Falta el identificador de la pregunta o la respuesta correcta."
+      );
+    }
 
-  // Comprobar si ya existe una respuesta para esta pregunta.
-  const { data: existente, error: errorConsulta } = await supabase
-    .from("quiz_answer_keys")
-    .select("question_id")
-    .eq("question_id", preguntaId)
-    .maybeSingle();
+    const { data: existente, error: errorConsulta } = await supabase
+      .from("quiz_answer_keys")
+      .select("question_id")
+      .eq("question_id", preguntaId)
+      .maybeSingle();
 
-  if (errorConsulta) {
-    console.error("Error consultando la respuesta correcta:", errorConsulta);
-    return errorConsulta;
-  }
+    if (errorConsulta) {
+      console.error("Error consultando la respuesta correcta:", errorConsulta);
+      return errorConsulta;
+    }
 
-  // Si existe, actualizarla.
-  if (existente) {
+    if (existente) {
+      const { error } = await supabase
+        .from("quiz_answer_keys")
+        .update({
+          correct_answer: respuesta,
+        })
+        .eq("question_id", preguntaId);
+
+      if (error) {
+        console.error("Error actualizando la respuesta correcta:", error);
+      }
+
+      return error;
+    }
+
     const { error } = await supabase
       .from("quiz_answer_keys")
-      .update({
+      .insert({
+        question_id: preguntaId,
         correct_answer: respuesta,
-      })
-      .eq("question_id", preguntaId);
+      });
 
     if (error) {
-      console.error("Error actualizando la respuesta correcta:", error);
+      console.error("Error insertando la respuesta correcta:", error);
     }
 
     return error;
   }
-
-  // Si no existe, insertarla.
-  const { error } = await supabase
-    .from("quiz_answer_keys")
-    .insert({
-      question_id: preguntaId,
-      correct_answer: respuesta,
-    });
-
-  if (error) {
-    console.error("Error insertando la respuesta correcta:", error);
-  }
-
-  return error;
-}
 
   // ==========================================
   // GUARDAR PREGUNTA
@@ -949,7 +1133,6 @@ async function guardarRespuestaCorrecta(
 
     let preguntaId = editandoPregunta;
 
-    // Actualizar pregunta existente.
     if (editandoPregunta) {
       const { error } = await supabase
         .from("quiz_questions")
@@ -962,7 +1145,6 @@ async function guardarRespuestaCorrecta(
         return;
       }
     } else {
-      // Crear pregunta nueva.
       const { data, error } = await supabase
         .from("quiz_questions")
         .insert(datos)
@@ -987,7 +1169,6 @@ async function guardarRespuestaCorrecta(
       return;
     }
 
-    // Guardar la solución en quiz_answer_keys.
     const errorRespuesta = await guardarRespuestaCorrecta(
       preguntaId,
       opciones[indiceCorrecto]
@@ -1045,7 +1226,6 @@ async function guardarRespuestaCorrecta(
 
     const respuesta = data?.correct_answer;
 
-    // JSONB puede devolver un texto o un valor JSON.
     const respuestaTexto =
       typeof respuesta === "string"
         ? respuesta
@@ -1392,6 +1572,125 @@ async function guardarRespuestaCorrecta(
                     onChange={(e) => setDuracionLeccion(e.target.value)}
                   />
 
+                  {/* PDF DE LA LECCIÓN */}
+
+                  <label style={{ display: "block", marginTop: 20 }}>
+                    Documento PDF de la lección
+                  </label>
+
+                  <input
+                    type="file"
+                    accept=".pdf,application/pdf"
+                    style={{
+                      ...campo,
+                      background: "#f8fafc",
+                    }}
+                    onChange={(e) => {
+                      const archivo = e.target.files?.[0] || null;
+
+                      if (!archivo) {
+                        setPdfLeccion(null);
+                        return;
+                      }
+
+                      if (
+                        archivo.type !== "application/pdf" &&
+                        !archivo.name.toLowerCase().endsWith(".pdf")
+                      ) {
+                        setError("Selecciona un archivo PDF válido.");
+                        setPdfLeccion(null);
+                        e.target.value = "";
+                        return;
+                      }
+
+                      if (archivo.size > 20 * 1024 * 1024) {
+                        setError("El PDF no puede superar los 20 MB.");
+                        setPdfLeccion(null);
+                        e.target.value = "";
+                        return;
+                      }
+
+                      setError("");
+                      setPdfLeccion(archivo);
+                      setQuitarPdfLeccion(false);
+                    }}
+                  />
+
+                  <p style={{ fontSize: 13, color: "#64748b" }}>
+                    Formato permitido: PDF. Tamaño máximo: 20 MB.
+                  </p>
+
+                  {pdfLeccion && (
+                    <div
+                      style={{
+                        marginTop: 10,
+                        padding: 12,
+                        background: "#eff6ff",
+                        borderRadius: 8,
+                      }}
+                    >
+                      <strong>Nuevo PDF seleccionado:</strong>
+                      <p>{pdfLeccion.name}</p>
+
+                      <button
+                        type="button"
+                        style={{ ...boton, background: "#64748b" }}
+                        onClick={() => setPdfLeccion(null)}
+                      >
+                        Quitar selección
+                      </button>
+                    </div>
+                  )}
+
+                  {pdfActual && !quitarPdfLeccion && (
+                    <div
+                      style={{
+                        marginTop: 10,
+                        padding: 12,
+                        background: "#f0fdf4",
+                        borderRadius: 8,
+                      }}
+                    >
+                      <strong>PDF actualmente adjunto</strong>
+
+                      <p style={{ overflowWrap: "anywhere" }}>
+                        {pdfActual.split("/").pop()}
+                      </p>
+
+                      <button
+                        type="button"
+                        style={{ ...boton, background: "#dc2626" }}
+                        onClick={() => {
+                          setQuitarPdfLeccion(true);
+                          setPdfLeccion(null);
+                        }}
+                      >
+                        Eliminar PDF adjunto
+                      </button>
+                    </div>
+                  )}
+
+                  {quitarPdfLeccion && (
+                    <div
+                      style={{
+                        marginTop: 10,
+                        padding: 12,
+                        background: "#fef2f2",
+                        borderRadius: 8,
+                      }}
+                    >
+                      <p>El PDF se eliminará al guardar los cambios.</p>
+
+                      <button
+                        type="button"
+                        style={{ ...boton, background: "#64748b" }}
+                        onClick={() => setQuitarPdfLeccion(false)}
+                      >
+                        Deshacer
+                      </button>
+                    </div>
+                  )}
+
                   <div style={acciones}>
                     <button style={boton} disabled={guardando}>
                       {guardando
@@ -1420,6 +1719,12 @@ async function guardarRespuestaCorrecta(
                     <h3>{l.title}</h3>
                     <p>{l.duration_minutes} minutos</p>
 
+                    {l.pdf_path && (
+                      <p style={{ color: "#2563eb" }}>
+                        <strong>📄 Tiene un PDF adjunto</strong>
+                      </p>
+                    )}
+
                     <span
                       style={{
                         color: l.is_published ? "#15803d" : "#b45309",
@@ -1447,6 +1752,7 @@ async function guardarRespuestaCorrecta(
                       <button
                         style={{ ...boton, background: "#dc2626" }}
                         onClick={() => borrarLeccion(l)}
+                        disabled={guardando}
                       >
                         Eliminar
                       </button>
