@@ -312,52 +312,64 @@ export default function AdminAulaVirtual() {
   // SELECCIONAR MÓDULO
   // ==========================================
 
-  async function seleccionarModulo(id: string) {
-    setModuloId(id);
-    setLecciones([]);
-    setCuestionarios([]);
-    setCuestionarioId("");
-    setPreguntas([]);
+  
+async function seleccionarModulo(id: string) {
+  setModuloId(id);
+  setLecciones([]);
+  setCuestionarios([]);
+  setCuestionarioId("");
+  setPreguntas([]);
 
-    limpiarLeccion();
-    limpiarCuestionario();
-    limpiarPregunta();
+  limpiarLeccion();
+  limpiarCuestionario();
+  limpiarPregunta();
 
-    if (!id) return;
+  if (!id) return;
 
-    const [resultadoLecciones, resultadoCuestionarios] = await Promise.all([
-      supabase
-        .from("lessons")
-        .select("*")
-        .eq("module_id", id)
-        .order("position", { ascending: true }),
+  const [resultadoLecciones, resultadoCuestionarios] = await Promise.all([
+    supabase
+      .from("lessons")
+      .select(`
+        *,
+        pdf_path
+      `)
+      .eq("module_id", id)
+      .order("position", { ascending: true }),
 
-      supabase
-        .from("course_quizzes")
-        .select("*")
-        .eq("module_id", id)
-        .order("created_at", { ascending: true }),
-    ]);
+    supabase
+      .from("course_quizzes")
+      .select("*")
+      .eq("module_id", id)
+      .order("created_at", { ascending: true }),
+  ]);
 
-    if (resultadoLecciones.error) {
-      setError("Error cargando lecciones: " + resultadoLecciones.error.message);
-      return;
-    }
-
-    if (resultadoCuestionarios.error) {
-      setError(
-        "Error cargando cuestionarios: " +
-          resultadoCuestionarios.error.message
-      );
-      return;
-    }
-
-    setError("");
-    setLecciones((resultadoLecciones.data || []) as Leccion[]);
-    setCuestionarios(
-      (resultadoCuestionarios.data || []) as Cuestionario[]
+  if (resultadoLecciones.error) {
+    setError(
+      "Error cargando lecciones: " + resultadoLecciones.error.message
     );
+    return;
   }
+
+  if (resultadoCuestionarios.error) {
+    setError(
+      "Error cargando cuestionarios: " +
+        resultadoCuestionarios.error.message
+    );
+    return;
+  }
+
+  const leccionesCargadas = (resultadoLecciones.data || []).map((leccion) => ({
+    ...leccion,
+    pdf_path: leccion.pdf_path || null,
+  }));
+
+  setError("");
+  setLecciones(leccionesCargadas as Leccion[]);
+  setCuestionarios(
+    (resultadoCuestionarios.data || []) as Cuestionario[]
+  );
+}
+
 
   // ==========================================
   // LIMPIAR FORMULARIOS

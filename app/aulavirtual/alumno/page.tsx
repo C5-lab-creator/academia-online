@@ -2784,6 +2784,62 @@ onClick={() => {
               {leccionActiva.content}
             </div>
 
+
+{/* ================================== */}
+{/* DOCUMENTO PDF DE LA LECCIÓN */}
+{/* ================================== */}
+
+{leccionActiva.pdf_path && (
+  <div style={{
+    marginTop: 25,
+    padding: 18,
+    border: "1px solid #e2e8f0",
+    borderRadius: 12,
+    background: "#f8fafc",
+  }}>
+    <h3 style={{ marginTop: 0 }}>
+      📄 Documento de la lección
+    </h3>
+
+    {(() => {
+      const { data } = supabase.storage
+        .from("lecciones-pdf")
+        .getPublicUrl(leccionActiva.pdf_path);
+
+      const pdfUrl = data.publicUrl;
+
+      return (
+        <>
+          <iframe
+            src={`${pdfUrl}#toolbar=1&navpanes=0`}
+            title={`PDF - ${leccionActiva.title}`}
+            width="100%"
+            height="650"
+            style={{
+              border: "1px solid #cbd5e1",
+              borderRadius: 8,
+              background: "white",
+            }}
+          />
+
+          <a
+            href={pdfUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              ...boton,
+              marginTop: 12,
+              background: "#16a34a",
+            }}
+          >
+            📥 Abrir o descargar PDF
+          </a>
+        </>
+      );
+    })()}
+  </div>
+)}
+
             {/* ================================== */}
             {/* TIEMPO DE ESTUDIO */}
             {/* ================================== */}
