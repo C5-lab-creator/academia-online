@@ -2,6 +2,8 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
+export const dynamic = "force-dynamic";
+
 export async function DELETE(req: Request) {
   try {
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -24,13 +26,18 @@ export async function DELETE(req: Request) {
       );
     }
 
-    const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey, {
-      auth: {
-        autoRefreshToken: false,
-        persistSession: false,
-      },
-    });
+    const supabaseAdmin = createClient(
+      supabaseUrl,
+      serviceRoleKey,
+      {
+        auth: {
+          autoRefreshToken: false,
+          persistSession: false,
+        },
+      }
+    );
 
+    // Comprobar usuario
     const {
       data: { user },
       error: authError,
@@ -43,11 +50,13 @@ export async function DELETE(req: Request) {
       );
     }
 
-    const { data: perfil, error: perfilError } = await supabaseAdmin
-      .from("profiles")
-      .select("role")
-      .eq("id", user.id)
-      .single();
+    // Comprobar administrador
+    const { data: perfil, error: perfilError } =
+      await supabaseAdmin
+        .from("profiles")
+        .select("role")
+        .eq("id", user.id)
+        .single();
 
     if (perfilError || perfil?.role !== "admin") {
       return NextResponse.json(
@@ -56,6 +65,7 @@ export async function DELETE(req: Request) {
       );
     }
 
+    // Obtener ID
     const { searchParams } = new URL(req.url);
     const matriculaId = searchParams.get("id");
 
@@ -66,20 +76,16 @@ export async function DELETE(req: Request) {
       );
     }
 
-    const { data: matricula, error: buscarError } = await supabaseAdmin
-      .from("enrollments")
-      .select("id")
-      .eq("id", matriculaId)
-      .maybeSingle();
+    // Buscar matrícula y compra asociada
+    const { data: matricula, error: buscarError } =
+      await supabaseAdmin
+        .from("enrollments")
+        .select("id, purchase_id, enrollment_type")
+        .eq("id", matriculaId)
+        .maybeSingle();
 
     if (buscarError) {
-      return NextResponse.json(
-        {
-          error: "No se ha podido consultar la matrícula.",
-          detalle: buscarError.message,
-        },
-        { status: 500 }
-      );
+      throw buscarError;
     }
 
     if (!matricula) {
@@ -89,30 +95,59 @@ export async function DELETE(req: Request) {
       );
     }
 
-    const { error: deleteError } = await supabaseAdmin
-      .from("enrollments")
-      .delete()
-      .eq("id", matriculaId);
+    // Eliminar matrícula
+    const { error: deleteEnrollmentError } =
+      await supabaseAdmin
+        .from("enrollments")
+        .delete()
+        .eq("id", matriculaId);
 
-    if (deleteError) {
-      return NextResponse.json(
-        {
-          error: "No se ha podido eliminar la matrícula.",
-          detalle: deleteError.message,
-        },
-        { status: 500 }
-      );
+    if (deleteEnrollmentError) {
+      throw deleteEnrollmentError;
+    }
+
+    // Eliminar compra únicamente si es una asignación manual
+    if (
+      matricula.purchase_id &&
+      matricula.enrollment_type === "manual"
+    ) {
+      const { error: deletePurchaseError } =
+        await supabaseAdmin
+          .from("cursos_comprados")
+          .delete()
+          .eq("id", matricula.purchase_id)
+          .is("stripe_session_id", null)
+          .is("stripe_checkout_session_id", null)
+          .is("stripe_subscription_id", null);
+
+      if (deletePurchaseError) {
+        console.error(
+          "Error eliminando compra asociada:",
+          deletePurchaseError
+        );
+
+        return NextResponse.json(
+          {
+            success: false,
+            error: "La matrícula se eliminó, pero no se pudo eliminar la compra asociada.",
+            detalle: deletePurchaseError.message,
+          },
+          { status: 500 }
+        );
+      }
     }
 
     return NextResponse.json({
       success: true,
-      message: "Matrícula eliminada correctamente.",
+      message: "Matrícula y compra manual eliminadas correctamente.",
     });
+
   } catch (error: any) {
-    console.error("Error eliminando matrícula:", error);
+    console.error("ERROR ELIMINANDO MATRÍCULA:", error);
 
     return NextResponse.json(
       {
+        success: false,
         error: "Error interno al eliminar la matrícula.",
         detalle: error.message,
       },

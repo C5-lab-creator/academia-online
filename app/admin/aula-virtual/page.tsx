@@ -145,6 +145,8 @@ export default function AdminAulaVirtual() {
 
   const [cuestionarios, setCuestionarios] = useState<Cuestionario[]>([]);
   const [cuestionarioId, setCuestionarioId] = useState("");
+  const [cuestionariosAprobados, setCuestionariosAprobados] =
+  useState<string[]>([]);
 
   const [tituloCuestionario, setTituloCuestionario] = useState("");
   const [descripcionCuestionario, setDescripcionCuestionario] = useState("");

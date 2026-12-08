@@ -50,6 +50,7 @@ type Modulo = {
   description: string | null;
   position: number;
   lessons: Leccion[];
+  quizzes: Cuestionario[];
 };
 
 type Curso = {
@@ -207,6 +208,10 @@ export default function Alumno() {
 
   const [progresoLecciones, setProgresoLecciones] =
     useState<ProgresoLeccion[]>([]);
+
+  // Cuestionarios aprobados durante esta sesión del aula.
+  const [cuestionariosAprobados, setCuestionariosAprobados] =
+    useState<string[]>([]);
 
   const [enrollmentLeccionActiva, setEnrollmentLeccionActiva] =
     useState<string | null>(null);
@@ -552,20 +557,17 @@ export default function Alumno() {
         }
       });
 
-      // 7. CURSOS VISIBLES
+// 7. CURSOS VISIBLES
 
-      let cursosVisibles: any[];
+let cursosVisibles: any[];
 
-      if (admin) {
-        cursosVisibles = todosLosCursos;
-      } else {
-        cursosVisibles = todosLosCursos.filter((curso) => {
-          const tieneMatricula = idsCursosMatriculados.has(curso.id);
-          const tieneCompra = Boolean(compraPorCurso[curso.id]);
-
-          return tieneMatricula || tieneCompra;
-        });
-      }
+if (admin) {
+  cursosVisibles = todosLosCursos;
+} else {
+  cursosVisibles = todosLosCursos.filter((curso) => {
+    return idsCursosMatriculados.has(curso.id);
+  });
+}
 
       // 8. PROGRESO DE LECCIONES
 
@@ -713,6 +715,14 @@ export default function Alumno() {
             lessons: leccionesData.filter(
               (l) => l.module_id === modulo.id
             ),
+            quizzes: cuestionariosData
+              .filter((q) => q.module_id === modulo.id)
+              .map((q) => ({
+                ...q,
+                questions: preguntasCuestionarioData.filter(
+                  (p) => p.quiz_id === q.id
+                ),
+              })),
           }));
 
         return {
@@ -722,7 +732,7 @@ export default function Alumno() {
           compra: compraPorCurso[curso.id] || null,
           modules: modulos,
           quizzes: cuestionariosData
-            .filter((q) => q.course_id === curso.id)
+            .filter((q) => q.course_id === curso.id && !q.module_id)
             .map((q) => ({
               ...q,
               questions: preguntasCuestionarioData.filter(
@@ -732,7 +742,7 @@ export default function Alumno() {
         };
       });
 
-      // 13. COMPRAS SIN COINCIDENCIA
+        // 13. COMPRAS SIN COINCIDENCIA
 
       if (!admin) {
         const comprasSinCurso = comprasData.filter((compra) => {
@@ -874,6 +884,63 @@ export default function Alumno() {
       completadas,
       porcentaje: Math.round((completadas / total) * 100),
     };
+  }
+
+  // ==========================================
+  // DESBLOQUEO DE MÓDULOS Y EVALUACIONES
+  // ==========================================
+
+  function moduloTieneTodasLasLeccionesCompletadas(
+    modulo: Modulo,
+    cursoId: string
+  ) {
+    const enrollmentId = enrollmentPorCurso[cursoId];
+    const leccionesPublicadas = modulo.lessons.filter(
+      (leccion) => leccion.is_published
+    );
+
+    if (leccionesPublicadas.length === 0) return true;
+    if (!enrollmentId) return false;
+
+    return leccionesPublicadas.every((leccion) =>
+      progresoLecciones.some(
+        (p) =>
+          p.enrollment_id === enrollmentId &&
+          p.lesson_id === leccion.id &&
+          (p.status === "completed" || p.progress_percent >= 100)
+      )
+    );
+  }
+
+  function moduloTieneCuestionariosAprobados(modulo: Modulo) {
+    return modulo.quizzes.every((quiz) =>
+      cuestionariosAprobados.includes(quiz.id)
+    );
+  }
+
+  function moduloEstaCompletado(modulo: Modulo, cursoId: string) {
+    return (
+      moduloTieneTodasLasLeccionesCompletadas(modulo, cursoId) &&
+      moduloTieneCuestionariosAprobados(modulo)
+    );
+  }
+
+  function moduloEstaDesbloqueado(
+    modulos: Modulo[],
+    indiceModulo: number,
+    cursoId: string
+  ) {
+    if (indiceModulo === 0) return true;
+
+    return modulos
+      .slice(0, indiceModulo)
+      .every((modulo) => moduloEstaCompletado(modulo, cursoId));
+  }
+
+  function todosLosModulosCompletados(curso: Curso) {
+    return curso.modules.every((modulo) =>
+      moduloEstaCompletado(modulo, curso.id)
+    );
   }
 
   // ==========================================
@@ -1664,9 +1731,19 @@ async function reanudarSesionActividad() {
         puntos: Number(p.puntos ?? p.points ?? 0),
       }));
 
+      const aprobado = Boolean(resultado.aprobado ?? resultado.passed);
+
+      if (aprobado) {
+        setCuestionariosAprobados((actuales) =>
+          actuales.includes(cuestionarioActivo.id)
+            ? actuales
+            : [...actuales, cuestionarioActivo.id]
+        );
+      }
+
       setResultadoCuestionario({
         nota: Number(resultado.nota ?? resultado.score ?? 0),
-        aprobado: Boolean(resultado.aprobado ?? resultado.passed),
+        aprobado,
         preguntas: correcciones,
         intentos: resultado.intentos ?? resultado.attempts_used,
         max_intentos: resultado.max_intentos ?? resultado.max_attempts,
@@ -1728,7 +1805,13 @@ async function reanudarSesionActividad() {
     textDecoration: "none",
     display: "inline-block",
   };
+// ==========================================
+// CURSOS CON MATRÍCULA
+// ==========================================
 
+const cursosConMatricula = cursosOnline.filter((curso) => {
+  return Boolean(enrollmentPorCurso[curso.id]);
+});
   // ==========================================
   // INTERFAZ
   // ==========================================
@@ -1884,13 +1967,13 @@ async function reanudarSesionActividad() {
               como los cursos online asignados.
             </p>
 
-            {cursosOnline.length === 0 ? (
+            {cursosConMatricula.length === 0 ? (
               <p>
                 Todavía no tienes cursos matriculados.
                 Cuando adquieras o te asignen uno, aparecerá aquí.
               </p>
             ) : (
-              cursosOnline.map((curso) => {
+              cursosConMatricula.map((curso) => {
                 const progreso = calcularProgresoCurso(curso);
                 const compra = curso.compra;
                 const activo = cursoActivo(compra);
@@ -2122,95 +2205,202 @@ async function reanudarSesionActividad() {
                               : "Este curso todavía no tiene módulos."}
                           </p>
                         ) : (
-                          curso.modules.map((modulo) => (
-                            <div
-                              key={modulo.id}
-                              style={{
-                                padding: 18,
-                                marginTop: 15,
-                                borderRadius: 10,
-                                background: "#f8fafc",
-                                border: "1px solid #e2e8f0",
-                              }}
-                            >
-                              <h3>{modulo.title}</h3>
+                          curso.modules.map((modulo, indiceModulo) => {
+                            const desbloqueado =
+                              moduloEstaDesbloqueado(
+                                curso.modules,
+                                indiceModulo,
+                                curso.id
+                              );
 
-                              {modulo.description && (
-                                <p>{modulo.description}</p>
-                              )}
+                            const leccionesCompletadas =
+                              moduloTieneTodasLasLeccionesCompletadas(
+                                modulo,
+                                curso.id
+                              );
 
-                              {modulo.lessons
-                                .filter((l) => esAdmin || l.is_published)
-                                .map((leccion) => {
-                                  const enrollmentId =
-                                    enrollmentPorCurso[curso.id];
+                            const cuestionariosDelModuloAprobados =
+                              moduloTieneCuestionariosAprobados(modulo);
 
-                                  const progresoLeccion = enrollmentId
-                                    ? progresoLecciones.find(
-                                        (p) =>
-                                          p.enrollment_id === enrollmentId &&
-                                          p.lesson_id === leccion.id
-                                      )
-                                    : undefined;
+                            return (
+                              <div
+                                key={modulo.id}
+                                style={{
+                                  padding: 18,
+                                  marginTop: 15,
+                                  borderRadius: 10,
+                                  background: "#f8fafc",
+                                  border: "1px solid #e2e8f0",
+                                  opacity: desbloqueado || esAdmin ? 1 : 0.75,
+                                }}
+                              >
+                                <h3>{modulo.title}</h3>
 
-                                  const completada =
-                                    progresoLeccion?.status === "completed" ||
-                                    (progresoLeccion?.progress_percent || 0) >= 100;
+                                {modulo.description && (
+                                  <p>{modulo.description}</p>
+                                )}
 
-                                  return (
-                                    <div
-                                      key={leccion.id}
-                                      style={{
-                                        display: "flex",
-                                        justifyContent: "space-between",
-                                        alignItems: "center",
-                                        flexWrap: "wrap",
-                                        gap: 12,
-                                        padding: 12,
-                                        marginTop: 8,
-                                        background: "white",
-                                        borderRadius: 8,
-                                        border: "1px solid #e2e8f0",
-                                      }}
-                                    >
-                                      <div>
-                                        <strong>
-                                          {completada ? "✅ " : "📄 "}
-                                          {leccion.title}
-                                        </strong>
+                                {!desbloqueado && !esAdmin && (
+                                  <p style={{ color: "#b45309", marginTop: 12 }}>
+                                    🔒 Completa y aprueba el módulo anterior para desbloquear este contenido.
+                                  </p>
+                                )}
 
-                                        <p style={{
-                                          margin: "5px 0",
-                                          fontSize: 13,
-                                          color: "#64748b",
-                                        }}>
-                                          {leccion.duration_minutes} minutos
-                                          {completada && " · Completada"}
-                                          {!completada && progresoLeccion && " · En curso"}
-                                        </p>
-                                      </div>
+                                {(desbloqueado || esAdmin) && (
+                                  <>
+                                    {modulo.lessons
+                                      .filter((l) => esAdmin || l.is_published)
+                                      .map((leccion) => {
+                                        const enrollmentId =
+                                          enrollmentPorCurso[curso.id];
 
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          abrirLeccion(leccion, curso.id)
-                                        }
-                                        style={boton}
-                                      >
-                                        {completada
-                                          ? "Repasar lección"
-                                          : "Abrir lección"}
-                                      </button>
-                                    </div>
-                                  );
-                                })}
-                            </div>
-                          ))
+                                        const progresoLeccion = enrollmentId
+                                          ? progresoLecciones.find(
+                                              (p) =>
+                                                p.enrollment_id === enrollmentId &&
+                                                p.lesson_id === leccion.id
+                                            )
+                                          : undefined;
+
+                                        const completada =
+                                          progresoLeccion?.status === "completed" ||
+                                          (progresoLeccion?.progress_percent || 0) >= 100;
+
+                                        return (
+                                          <div
+                                            key={leccion.id}
+                                            style={{
+                                              display: "flex",
+                                              justifyContent: "space-between",
+                                              alignItems: "center",
+                                              flexWrap: "wrap",
+                                              gap: 12,
+                                              padding: 12,
+                                              marginTop: 8,
+                                              background: "white",
+                                              borderRadius: 8,
+                                              border: "1px solid #e2e8f0",
+                                            }}
+                                          >
+                                            <div>
+                                              <strong>
+                                                {completada ? "✅ " : "📄 "}
+                                                {leccion.title}
+                                              </strong>
+
+                                              <p style={{
+                                                margin: "5px 0",
+                                                fontSize: 13,
+                                                color: "#64748b",
+                                              }}>
+                                                {leccion.duration_minutes} minutos
+                                                {completada && " · Completada"}
+                                                {!completada && progresoLeccion && " · En curso"}
+                                              </p>
+                                            </div>
+
+                                            <button
+                                              type="button"
+                                              onClick={() =>
+                                                abrirLeccion(leccion, curso.id)
+                                              }
+                                              style={boton}
+                                            >
+                                              {completada
+                                                ? "Repasar lección"
+                                                : "Abrir lección"}
+                                            </button>
+                                          </div>
+                                        );
+                                      })}
+
+                                    {!esAdmin && modulo.quizzes.length > 0 && (
+                                      <section style={{
+                                        marginTop: 18,
+                                        padding: 16,
+                                        border: "1px solid #c7d2fe",
+                                        borderRadius: 10,
+                                        background: "#eef2ff",
+                                      }}>
+                                        <h4 style={{ marginTop: 0 }}>
+                                          📝 Evaluación del módulo
+                                        </h4>
+
+                                        {!leccionesCompletadas ? (
+                                          <p style={{ color: "#92400e" }}>
+                                            🔒 Completa todas las lecciones de este módulo para desbloquear su evaluación.
+                                          </p>
+                                        ) : (
+                                          modulo.quizzes.map((quiz) => {
+                                            const aprobado =
+                                              cuestionariosAprobados.includes(quiz.id);
+
+                                            return (
+                                              <div key={quiz.id} style={{
+                                                marginTop: 10,
+                                                padding: 14,
+                                                borderRadius: 8,
+                                                background: "white",
+                                                border: "1px solid #e0e7ff",
+                                              }}>
+                                                <strong>
+                                                  {aprobado ? "✅ " : "📝 "}
+                                                  {quiz.title}
+                                                </strong>
+                                                {quiz.description && <p>{quiz.description}</p>}
+                                                <p style={{
+                                                  color: "#64748b",
+                                                  fontSize: 13,
+                                                }}>
+                                                  {quiz.questions.length} preguntas · Nota mínima: {quiz.passing_score}%
+                                                  {quiz.max_attempts
+                                                    ? ` · Máximo ${quiz.max_attempts} intentos`
+                                                    : " · Intentos ilimitados"}
+                                                </p>
+                                                {aprobado ? (
+                                                  <p style={{ color: "#15803d", fontWeight: 600 }}>
+                                                    Evaluación aprobada.
+                                                  </p>
+                                                ) : (
+                                                  <button
+                                                    type="button"
+                                                    onClick={() => abrirCuestionario(quiz)}
+                                                    disabled={quiz.questions.length === 0}
+                                                    style={{
+                                                      ...boton,
+                                                      background: quiz.questions.length ? "#4f46e5" : "#94a3b8",
+                                                    }}
+                                                  >
+                                                    Realizar evaluación
+                                                  </button>
+                                                )}
+                                              </div>
+                                            );
+                                          })
+                                        )}
+
+                                        {leccionesCompletadas &&
+                                          cuestionariosDelModuloAprobados && (
+                                            <p style={{
+                                              color: "#15803d",
+                                              fontWeight: 600,
+                                              marginBottom: 0,
+                                            }}>
+                                              ✅ Módulo completado. Ya puedes continuar al siguiente.
+                                            </p>
+                                          )}
+                                      </section>
+                                    )}
+                                  </>
+                                )}
+                              </div>
+                            );
+                          })
                         )}
                       </div>
 
-                      {/* CUESTIONARIOS DEL CURSO */}
-                      {!esAdmin && activo && (
+                      {/* EVALUACIÓN FINAL DEL CURSO */}
+                      {!esAdmin && activo && curso.quizzes.length > 0 && (
                         <section style={{
                           marginTop: 25,
                           padding: 18,
@@ -2218,29 +2408,34 @@ async function reanudarSesionActividad() {
                           borderRadius: 12,
                           background: "#eef2ff",
                         }}>
-                          <h3 style={{ marginTop: 0 }}>📝 Cuestionarios y evaluaciones</h3>
+                          <h3 style={{ marginTop: 0 }}>🏁 Evaluación final del curso</h3>
 
-                          {curso.quizzes.length === 0 ? (
-                            <p style={{ marginBottom: 0, color: "#64748b" }}>
-                              Todavía no hay cuestionarios publicados para este curso.
+                          {!todosLosModulosCompletados(curso) ? (
+                            <p style={{ color: "#92400e" }}>
+                              🔒 Completa todas las lecciones y aprueba las evaluaciones de todos los módulos para desbloquear la evaluación final.
                             </p>
                           ) : (
                             curso.quizzes.map((quiz) => (
-                              <div key={quiz.id} style={{
-                                marginTop: 12,
-                                padding: 15,
-                                borderRadius: 9,
-                                border: "1px solid #e0e7ff",
-                                background: "white",
-                              }}>
-                                <strong>{quiz.title}</strong>
-                                {quiz.description && <p>{quiz.description}</p>}
-                                <p style={{ color: "#64748b", fontSize: 13 }}>
-                                  {quiz.questions.length} preguntas · Nota mínima: {quiz.passing_score}%
-                                  {quiz.max_attempts
-                                    ? ` · Máximo ${quiz.max_attempts} intentos`
-                                    : " · Intentos ilimitados"}
+                            <div key={quiz.id} style={{
+                              marginTop: 12,
+                              padding: 15,
+                              borderRadius: 9,
+                              border: "1px solid #e0e7ff",
+                              background: "white",
+                            }}>
+                              <strong>{quiz.title}</strong>
+                              {quiz.description && <p>{quiz.description}</p>}
+                              <p style={{ color: "#64748b", fontSize: 13 }}>
+                                {quiz.questions.length} preguntas · Nota mínima: {quiz.passing_score}%
+                                {quiz.max_attempts
+                                  ? ` · Máximo ${quiz.max_attempts} intentos`
+                                  : " · Intentos ilimitados"}
+                              </p>
+                              {cuestionariosAprobados.includes(quiz.id) ? (
+                                <p style={{ color: "#15803d", fontWeight: 600 }}>
+                                  Evaluación final aprobada.
                                 </p>
+                              ) : (
                                 <button
                                   type="button"
                                   onClick={() => abrirCuestionario(quiz)}
@@ -2250,11 +2445,10 @@ async function reanudarSesionActividad() {
                                     background: quiz.questions.length ? "#4f46e5" : "#94a3b8",
                                   }}
                                 >
-                                  {quiz.questions.length > 0
-                                    ? "Realizar cuestionario"
-                                    : "Cuestionario sin preguntas"}
+                                  Realizar evaluación final
                                 </button>
-                              </div>
+                              )}
+                            </div>
                             ))
                           )}
                         </section>
@@ -2581,53 +2775,6 @@ onClick={() => {
                 }}
               />
             )}
-
-{/* PDF DE LA LECCIÓN */}
-{leccionActiva.pdf_path && (
-  <section style={{
-    marginTop: 22,
-    padding: 16,
-    border: "1px solid #cbd5e1",
-    borderRadius: 12,
-    background: "#f8fafc",
-  }}>
-    <h3 style={{ marginTop: 0 }}>📄 Material de la lección</h3>
-
-    {(() => {
-      const pdfUrl = /^https?:\/\//i.test(leccionActiva.pdf_path)
-        ? leccionActiva.pdf_path
-        : supabase.storage
-            .from("lecciones-pdf")
-            .getPublicUrl(leccionActiva.pdf_path)
-            .data.publicUrl;
-
-      return (
-        <>
-          <iframe
-            src={pdfUrl}
-            title={`PDF: ${leccionActiva.title}`}
-            style={{
-              width: "100%",
-              height: 600,
-              border: "1px solid #cbd5e1",
-              borderRadius: 8,
-              background: "white",
-            }}
-          />
-
-          <a
-            href={pdfUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ ...boton, marginTop: 12 }}
-          >
-            Abrir o descargar PDF ↗
-          </a>
-        </>
-      );
-    })()}
-  </section>
-)}
 
             <div style={{
               whiteSpace: "pre-wrap",
