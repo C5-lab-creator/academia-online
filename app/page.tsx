@@ -172,7 +172,7 @@ En el ámbito de la terapia ocupacional, trabajamos con niños, adultos y person
                 </div>
 
                 <p className="text-gray-700 text-base sm:text-lg leading-7 sm:leading-8 flex-1">
-                 Clases online de Química y Matemáticas y preparación personalizada para Selectividad (PAU). Apoyo académico adaptado al ritmo de cada estudiante.
+                 Clases online de Química, Física y Matemáticas y preparación personalizada para Selectividad (PAU). Apoyo académico adaptado al ritmo de cada estudiante.
                 </p>
 
                 <div className="mt-5 sm:mt-8">
