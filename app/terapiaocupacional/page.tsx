@@ -82,7 +82,7 @@ export default function TerapiaOcupacional() {
           className="font-extrabold text-center text-blue-900 mb-3 sm:mb-4 leading-tight"
           style={{ fontSize: "clamp(1.6rem, 7vw, 3rem)" }}
         >
-          Terapia Ocupacional
+          Terapia Ocupacional en Málaga y Granada
         </h1>
 
         <p className="text-center text-base sm:text-lg text-gray-600 max-w-4xl mx-auto mb-4 sm:mb-6 leading-7">
