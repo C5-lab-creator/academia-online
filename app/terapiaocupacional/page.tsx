@@ -4,9 +4,9 @@ import ScrollReveal from "../components/ScrollReveal";
 
 export const metadata = {
   title:
-    "Terapia Ocupacional en Málaga, Nerja y Vélez-Málaga | Mente Abierta",
+    "Terapia Ocupacional en Málaga y Granada | Academia Mente Abierta",
   description:
-    "Terapia ocupacional infantil y para mayores en Málaga, Nerja y Vélez-Málaga. Intervención en autismo, estimulación cognitiva y rehabilitación neurológica. Atención personalizada y servicio a domicilio.",
+    "Terapia ocupacional infantil y para mayores en Málaga y Granada. Atención a domicilio y en centros colaboradores. Intervención individualizada en autonomía, neurorehabilitación, desarrollo infantil y envejecimiento. Asesoramiento online a familias de toda España.",
 };
 
 const whatsappUrl = `https://wa.me/34604332608?text=${encodeURIComponent(
@@ -82,7 +82,7 @@ export default function TerapiaOcupacional() {
           className="font-extrabold text-center text-blue-900 mb-3 sm:mb-4 leading-tight"
           style={{ fontSize: "clamp(1.6rem, 7vw, 3rem)" }}
         >
-          Academia MENTE ABIERTA
+          Terapia Ocupacional
         </h1>
 
         <p className="text-center text-base sm:text-lg text-gray-600 max-w-4xl mx-auto mb-4 sm:mb-6 leading-7">
@@ -95,6 +95,65 @@ export default function TerapiaOcupacional() {
           Valoración e intervención individualizada · Asesoramiento a familias ·
           Adaptación del entorno
         </p>
+
+
+
+{/* UBICACIÓN Y MODALIDAD DE ATENCIÓN */}
+<section className="max-w-4xl mx-auto mb-10 sm:mb-14 rounded-2xl bg-blue-50 border border-blue-100 p-5 sm:p-8">
+
+  <h2 className="text-xl sm:text-2xl font-bold text-blue-900 mb-4 text-center">
+    Terapia Ocupacional en Málaga y Granada
+  </h2>
+
+  <p className="text-gray-700 leading-7 mb-5 text-center">
+    En Academia Mente Abierta ofrecemos servicios de Terapia
+    Ocupacional para niños, adolescentes, adultos y personas
+    mayores en las provincias de Málaga y Granada.
+    Nos desplazamos al domicilio y trabajamos también
+    en centros colaboradores.
+  </p>
+
+  <div className="grid sm:grid-cols-2 gap-4 mb-5">
+
+    <div className="bg-white rounded-xl p-5">
+      <h3 className="font-bold text-blue-800 mb-3">
+        Terapia Ocupacional en Málaga
+      </h3>
+      <p className="text-gray-700 text-sm leading-6">
+        Atención a domicilio y en centros colaboradores
+        en Málaga y su provincia, incluyendo Málaga
+        capital, Nerja y Vélez-Málaga.
+      </p>
+    </div>
+
+    <div className="bg-white rounded-xl p-5">
+      <h3 className="font-bold text-blue-800 mb-3">
+        Terapia Ocupacional en Granada
+      </h3>
+      <p className="text-gray-700 text-sm leading-6">
+        Atención personalizada a domicilio y en centros
+        colaboradores en la provincia de Granada.
+      </p>
+    </div>
+
+  </div>
+
+  <div className="border-t border-blue-200 pt-5">
+    <h3 className="font-bold text-blue-900 mb-3 text-center">
+      Asesoramiento y apoyo online a familias en toda España
+    </h3>
+
+    <p className="text-gray-700 text-sm leading-7 text-center">
+      Ofrecemos orientación, asesoramiento y acompañamiento
+      online a familias de cualquier punto de España.
+      Un espacio para resolver dudas, recibir pautas
+      y encontrar estrategias adaptadas a las necesidades
+      de cada familia.
+    </p>
+  </div>
+
+</section>
+
 
         {/* TARJETA SESIONES */}
         <ScrollReveal>

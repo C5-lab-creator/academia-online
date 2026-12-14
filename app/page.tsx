@@ -5,16 +5,33 @@ import { FlaskConical, Atom, Puzzle, Leaf } from "lucide-react";
 import ScrollReveal from "./components/ScrollReveal";
 
 export const metadata = {
-  title: "Academia Mente Abierta | Academia, Apoyo Educativo y Terapia Ocupacional",
+  title:
+    "Academia Mente Abierta | Terapia Ocupacional en Málaga y Granada",
+
   description:
-    "Academia online, apoyo educativo, terapia ocupacional, estimulación cognitiva y rehabilitación física. Servicios adaptados a cada persona y familia.",
+    "Terapia ocupacional presencial en Málaga y Granada con desplazamiento a domicilios y centros. Asesoramiento y apoyo online a familias de toda España. Academia y preparación de Selectividad (PAU), Química y Matemáticas.",
+
+  alternates: {
+    canonical: "https://www.academia-menteabierta.com/",
+  },
+
+  openGraph: {
+    title: "Academia Mente Abierta | Educación y Terapia Ocupacional",
+    description:
+      "Terapia ocupacional presencial en Málaga y Granada. Asesoramiento online a familias de toda España y formación académica.",
+    url: "https://www.academia-menteabierta.com/",
+    siteName: "Academia Mente Abierta",
+    locale: "es_ES",
+    type: "website",
+  },
 };
 
 const ventajas = [
   { icon: "🎓", bg: "bg-blue-50", text: "Especialistas en Selectividad (PAU), Química y Ciencias." },
   { icon: "🧠", bg: "bg-green-50", text: "Programas de estimulación cognitiva para niños, adultos y personas mayores." },
   { icon: "👨‍🏫", bg: "bg-yellow-50", text: "Atención al alumnado con necesidades educativas especiales." },
-  { icon: "🤝", bg: "bg-purple-50", text: "Asesoramiento y acompañamiento a familias." },
+{ icon: "🤝", bg: "bg-purple-50", text: "Asesoramiento y apoyo online a familias de toda España." },
+{ icon: "📍", bg: "bg-cyan-50", text: "Terapia ocupacional presencial en Málaga y Granada, con desplazamiento." },
   { icon: "💻", bg: "bg-cyan-50", text: "Clases y sesiones online y presenciales." },
   { icon: "🎯", bg: "bg-orange-50", text: "Intervenciones personalizadas." },
   { icon: "⭐", bg: "bg-pink-50", text: "Profesionales especializados." },
@@ -91,18 +108,15 @@ export default function Home() {
             {/* Texto */}
             <div className="flex-1 min-w-0">
               <p className="mb-4 sm:mb-5 text-base sm:text-lg text-gray-700 leading-7 sm:leading-8">
-                En Mente Abierta creemos que cada persona aprende, crece y
-                desarrolla su potencial de una manera única. Por ello, hemos
-                creado un espacio online que integra educación, estimulación
-                cognitiva y bienestar, ofreciendo servicios especializados y
-                adaptados a cada etapa de la vida.
+En Academia Mente Abierta ofrecemos servicios de formación académica y terapia ocupacional adaptados a las necesidades de cada persona.
+
+              </p>
+              <p className="mb-4 sm:mb-5 text-base sm:text-lg text-gray-700 leading-7 sm:leading-8">
+                En el ámbito educativo, impartimos clases y apoyo académico en Química, Física y Matemáticas, además de preparación para Selectividad (PAU), ayudando al alumnado a alcanzar sus objetivos académicos.
               </p>
 
               <p className="mb-4 sm:mb-5 text-base sm:text-lg text-gray-700 leading-7 sm:leading-8">
-                Nuestro propósito es acompañar a estudiantes, familias y
-                personas de todas las edades mediante una atención cercana,
-                profesional y de calidad, favoreciendo el aprendizaje, la
-                autonomía y el desarrollo personal.
+En el ámbito de la terapia ocupacional, trabajamos con niños, adultos y personas mayores para mejorar su autonomía, aprendizaje y calidad de vida. Ofrecemos programas de estimulación cognitiva, integración sensorial, rehabilitación física y asesoramiento a familias.
               </p>
 
               <div className="bg-blue-50 border-l-4 border-blue-700 rounded-xl p-4 sm:p-6 mt-6 sm:mt-8">
@@ -158,7 +172,7 @@ export default function Home() {
                 </div>
 
                 <p className="text-gray-700 text-base sm:text-lg leading-7 sm:leading-8 flex-1">
-                  Especialistas en Selectividad (PAU), Química y Matemáticas.
+                 Clases online de Química y Matemáticas y preparación personalizada para Selectividad (PAU). Apoyo académico adaptado al ritmo de cada estudiante.
                 </p>
 
                 <div className="mt-5 sm:mt-8">
@@ -196,8 +210,7 @@ export default function Home() {
                 </div>
 
                 <p className="text-gray-700 text-base sm:text-lg leading-7 sm:leading-8 flex-1">
-                  Entrenamos cuerpo y mente para potenciar la autonomía, el
-                  aprendizaje y la calidad de vida.
+Terapia ocupacional presencial en Málaga y Granada, con desplazamiento a domicilios y centros. Intervención en infancia, neurodesarrollo, integración sensorial, rehabilitación física y estimulación cognitiva.
                 </p>
 
                 <div className="mt-5 sm:mt-8">

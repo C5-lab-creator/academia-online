@@ -1,11 +1,13 @@
 import Link from "next/link";
 import Image from "next/image";
+
 export const metadata = {
   title:
-    "Terapia Ocupacional y Neurorrehabilitación en Málaga | Mente Abierta",
+    "Sesiones de Terapia Ocupacional en Málaga y Granada | Mente Abierta",
   description:
-    "Sesiones de terapia ocupacional en Málaga, Nerja y Vélez-Málaga para niños, adolescentes y mayores. Autismo, TDAH, estimulación cognitiva y neurorrehabilitación con atención personalizada.",
+    "Sesiones de terapia ocupacional a domicilio y en centros colaboradores en Málaga y Granada. Atención infantil, neurorehabilitación, autonomía personal y envejecimiento. Asesoramiento online a familias de toda España.",
 };
+
 export default function Clases() {
   return (
     <main className="min-h-screen bg-gradient-to-b from-blue-50 via-white to-green-50 py-12 px-6">
