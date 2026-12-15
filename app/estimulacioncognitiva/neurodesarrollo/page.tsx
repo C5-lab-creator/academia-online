@@ -375,19 +375,18 @@ export default function Neurodesarrollo() {
         <section className="bg-white rounded-3xl shadow-xl p-10 mb-12">
 
           <h2 className="text-3xl font-bold text-blue-900 mb-6">
-            Terapia ocupacional infantil en Málaga y Axarquía
+            Terapia ocupacional infantil en Málaga y Granada
           </h2>
 
           <p className="text-gray-700 text-lg leading-8 mb-6">
             En Mente Abierta ofrecemos servicios de terapia
             ocupacional infantil y atención al neurodesarrollo
-            en Málaga y diferentes localidades de la comarca
-            de la Axarquía.
+            en Málaga, Granada y localidades de la Axarquía, según disponibilidad del servicio. La intervención puede realizarse de forma presencial o a domicilio, adaptándose a las necesidades de cada familia.
           </p>
 
           <div className="grid md:grid-cols-2 gap-4 text-gray-700 text-lg">
             <p>📍 Málaga.</p>
-            <p>📍 Nerja.</p>
+            <p>📍 Granada.</p>
             <p>📍 Vélez-Málaga.</p>
             <p>📍 Otras localidades de la Axarquía.</p>
           </div>
