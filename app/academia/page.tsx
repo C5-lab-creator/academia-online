@@ -5,7 +5,7 @@ import ScrollReveal from "../components/ScrollReveal";
 
 export const metadata = {
   title:
-    "Academia Online de Química y Matemáticas | Selectividad PAU",
+    "Academia Online de Química, Física y Matemáticas | Selectividad PAU",
   description:
     "Clases particulares de Química, Física y Matemáticas para ESO, Bachillerato y Universidad. Preparación Selectividad PAU, clases online y formación grabada.",
   alternates: {

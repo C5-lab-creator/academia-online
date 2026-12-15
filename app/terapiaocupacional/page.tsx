@@ -9,6 +9,8 @@ export const metadata = {
     "Terapia ocupacional infantil y para mayores en Málaga y Granada. Atención a domicilio y en centros colaboradores. Intervención individualizada en autonomía, neurorehabilitación, desarrollo infantil y envejecimiento. Asesoramiento online a familias de toda España.",
   keywords: [
     "terapia ocupacional Málaga",
+    "terapeuta ocupacional Málaga",
+    "terapia de la vejez Málaga",
     "terapia ocupacional Granada",
     "integración sensorial",
     "selectividad alimentaria autismo",
