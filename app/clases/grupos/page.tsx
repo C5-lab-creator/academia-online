@@ -1,163 +1,485 @@
+
 import Link from "next/link";
 import Image from "next/image";
 import ContactForm from "./contact";
 
 export const metadata = {
-  title: "Clases en Grupo Online de Bachillerato, PAU y Universidad | Mente Abierta",
+  title:
+    "Clases Grupales Online de Bachillerato, PAU y Universidad | Mente Abierta",
   description:
-    "Clases online en grupos reducidos para Bachillerato, Selectividad (PAU) y universidad. Clases de Química, Física y Matemáticas, resolución de ejercicios y preparación de exámenes con apoyo personalizado. Modalidad online y presencial en Málaga, Nerja y Vélez-Málaga.",
+    "Clases grupales online en grupos reducidos para Bachillerato, Selectividad (PAU) y universidad. Química, Física, Matemáticas y otras asignaturas con clases en directo, grabaciones y seguimiento personalizado.",
+  openGraph: {
+    title: "Clases Grupales Online | Mente Abierta",
+    description:
+      "Aprende en grupos reducidos con clases online, explicaciones personalizadas, ejercicios y preparación de exámenes.",
+    type: "website",
+    locale: "es_ES",
+  },
 };
 
+const whatsappUrl =
+  "https://wa.me/34604332608?text=Hola,%20me%20gustaría%20recibir%20información%20sobre%20las%20clases%20grupales.";
 
 export default function FormacionProfesional() {
   return (
-    <main className="min-h-screen bg-gradient-to-b from-blue-50 via-white to-green-50 py-12 px-6">
+    <main className="min-h-screen bg-gradient-to-b from-blue-50 via-white to-green-50 px-6 py-12">
 
-      <div className="max-w-7xl mx-auto">
+      <div className="mx-auto max-w-7xl">
 
         {/* CABECERA */}
 
-        <div className="bg-white rounded-3xl shadow-xl p-8 mb-12">
+        <header className="mb-16 overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-xl">
 
-          <div className="flex flex-col md:flex-row items-center gap-10">
+          <div className="flex flex-col items-center gap-10 p-8 md:flex-row md:p-12">
 
             <div className="flex-1">
 
-              <h1 className="text-4xl font-bold text-blue-900 mb-6">
-                Clases grupales
+              <span className="mb-5 inline-flex rounded-full border border-green-200 bg-green-50 px-4 py-2 text-sm font-bold uppercase tracking-wider text-green-800">
+                Mente Abierta · Formación académica
+              </span>
+
+              <h1 className="mb-6 text-3xl font-extrabold leading-tight text-blue-900 md:text-5xl">
+                Clases grupales online para Bachillerato, PAU y Universidad
               </h1>
 
-            <a
-              href="/GRUPOS.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-3 rounded-lg font-semibold transition"
-            >
-              📄 Ver modalidades grupales
-            </a>
-
-
-            
-              <p className="text-gray-700 text-lg leading-8 mb-6">
-                Aprender en grupo es una forma dinámica y motivadora de alcanzar tus objetivos académicos. En Mente Abierta ofrecemos clases en grupos reducidos para que cada alumno reciba una atención personalizada sin renunciar a los beneficios del aprendizaje colaborativo.
-                Trabajamos asignaturas como Química, Matemáticas, Física, Biología, Lengua, Inglés y otras materias, adaptando el ritmo de las clases al nivel y las necesidades del grupo. Nuestro objetivo es que los estudiantes comprendan los contenidos, ganen confianza y mejoren sus resultados académicos.
-                Los grupos reducidos favorecen la participación, la resolución de dudas y el intercambio de ideas, creando un ambiente de estudio cercano y motivador.
+              <p className="mb-5 text-lg leading-8 text-gray-600">
+                En Mente Abierta ofrecemos clases grupales en grupos reducidos,
+                diseñadas para mejorar el aprendizaje, reforzar conocimientos
+                y preparar con seguridad las diferentes asignaturas.
               </p>
 
+              <p className="mb-7 text-base leading-8 text-gray-600">
+                Trabajamos materias como Química, Matemáticas y Física,adaptando
+                las explicaciones y el ritmo de trabajo al nivel y objetivos
+                de cada grupo.
+              </p>
+
+              <div className="mb-7 flex flex-wrap gap-3">
+
+                <Link
+                  href="/GRUPOS.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-xl bg-blue-900 px-6 py-3 font-bold text-white shadow-md transition hover:bg-blue-700"
+                >
+                  📄 Consultar modalidades grupales
+                </Link>
+
+                <a
+                  href="#modalidades"
+                  className="rounded-xl border border-blue-200 px-6 py-3 font-bold text-blue-900 transition hover:bg-blue-50"
+                >
+                  Conocer los grupos
+                </a>
+
+              </div>
 
             </div>
 
-            <div className="w-full md:w-96">
+            <div className="w-full md:w-[42%]">
 
               <Image
                 src="/grupos.jpeg"
-                alt="Grupos"
-                width={450}
-                height={320}
-                className="rounded-2xl shadow-lg object-cover w-full"
+                alt="Clases grupales de apoyo académico en Mente Abierta"
+                width={550}
+                height={420}
+                priority
+                sizes="(max-width: 768px) 100vw, 42vw"
+                className="h-72 w-full rounded-2xl object-cover shadow-lg md:h-96"
               />
 
             </div>
 
           </div>
 
-        </div>
+        </header>
 
-        {/* TARJETAS */}
+        {/* INTRODUCCIÓN */}
 
-        <div className="grid md:grid-cols-3 gap-8 mb-12">
+        <section className="mb-16">
 
-          <div className="bg-white rounded-3xl shadow-xl p-8">
+          <div className="mx-auto max-w-4xl text-center">
 
-            <div className="text-5xl mb-4">📚</div>
+            <span className="text-sm font-bold uppercase tracking-[0.2em] text-green-700">
+              Aprender juntos
+            </span>
 
-            <h2 className="text-2xl font-bold text-blue-900 mb-4">
+            <h2 className="mb-6 mt-3 text-3xl font-extrabold text-blue-900 md:text-4xl">
+              Una forma diferente de alcanzar tus objetivos académicos
+            </h2>
+
+            <p className="text-lg leading-8 text-gray-600">
+              Los grupos reducidos permiten combinar las ventajas del
+              aprendizaje colaborativo con una atención cercana y personalizada.
+              Cada estudiante puede participar, resolver dudas y avanzar
+              acompañado durante el curso.
+            </p>
+
+            <p className="mt-5 text-lg leading-8 text-gray-600">
+              Nuestro objetivo es que comprendas los contenidos, ganes
+              confianza y desarrolles las herramientas necesarias para
+              mejorar tus resultados académicos.
+            </p>
+
+          </div>
+
+        </section>
+
+        {/* SERVICIOS */}
+
+        <section className="mb-20">
+
+          <div className="mb-12 text-center">
+
+            <span className="text-sm font-bold uppercase tracking-[0.2em] text-green-700">
+              Nuestra formación
+            </span>
+
+            <h2 className="mb-4 mt-3 text-3xl font-extrabold text-blue-900 md:text-4xl">
               ¿Qué ofrecemos?
             </h2>
 
-            <p className="text-gray-700 leading-7">
-              Clases de apoyo en pequeños grupos por niveles
-              
+            <p className="mx-auto max-w-3xl text-lg leading-relaxed text-gray-600">
+              Un modelo de aprendizaje organizado por niveles y objetivos,
+              con recursos y acompañamiento durante todo el proceso.
             </p>
 
           </div>
 
-          <div className="bg-white rounded-3xl shadow-xl p-8">
+          <div className="grid gap-8 md:grid-cols-3">
 
-            <div className="text-5xl mb-4"></div>
+            <article className="rounded-3xl border border-slate-100 bg-white p-8 shadow-lg transition duration-300 hover:-translate-y-2 hover:shadow-xl">
 
-            <h2 className="text-2xl font-bold text-blue-900 mb-4">
-              Metodología
+              <div className="mb-5 text-5xl">📚</div>
+
+              <h3 className="mb-4 text-xl font-extrabold text-blue-900">
+                Grupos reducidos
+              </h3>
+
+              <p className="leading-7 text-gray-600">
+                Clases organizadas en pequeños grupos para favorecer
+                la participación, resolver dudas y ofrecer una atención
+                cercana a cada estudiante.
+              </p>
+
+            </article>
+
+            <article className="rounded-3xl border border-slate-100 bg-white p-8 shadow-lg transition duration-300 hover:-translate-y-2 hover:shadow-xl">
+
+              <div className="mb-5 text-5xl">🎯</div>
+
+              <h3 className="mb-4 text-xl font-extrabold text-blue-900">
+                Diferentes niveles
+              </h3>
+
+              <p className="leading-7 text-gray-600">
+                Programas adaptados a distintos niveles y necesidades:
+                desde el refuerzo y la continuidad escolar hasta
+                la preparación de pruebas y el alto rendimiento.
+              </p>
+
+            </article>
+
+            <article className="rounded-3xl border border-slate-100 bg-white p-8 shadow-lg transition duration-300 hover:-translate-y-2 hover:shadow-xl">
+
+              <div className="mb-5 text-5xl">💻</div>
+
+              <h3 className="mb-4 text-xl font-extrabold text-blue-900">
+                Clases online
+              </h3>
+
+              <p className="leading-7 text-gray-600">
+                Sesiones en directo con pizarra digital, explicaciones
+                prácticas y grabaciones para poder repasar los contenidos
+                posteriormente.
+              </p>
+
+            </article>
+
+          </div>
+
+        </section>
+
+        {/* MODALIDADES */}
+
+        <section
+          id="modalidades"
+          className="mb-20 scroll-mt-24 rounded-3xl border border-green-100 bg-white p-8 shadow-lg md:p-12"
+        >
+
+          <div className="mx-auto mb-12 max-w-4xl text-center">
+
+            <span className="text-sm font-bold uppercase tracking-[0.2em] text-green-700">
+              Encuentra tu grupo
+            </span>
+
+            <h2 className="mb-6 mt-3 text-3xl font-extrabold text-blue-900 md:text-4xl">
+              Modalidades de aprendizaje
             </h2>
 
-            <p className="text-gray-700 leading-7">
-              Explicación clara de los conceptos, resolución de ejercicios,
-              elaboración de esquemas y preparación de pruebas adaptándonos al
-              ritmo de aprendizaje de cada alumno.
+            <p className="text-lg leading-8 text-gray-600">
+              Disponemos de diferentes modalidades grupales para adaptarnos
+              al punto de partida, los objetivos y el ritmo de cada estudiante.
             </p>
 
           </div>
 
-          <div className="bg-white rounded-3xl shadow-xl p-8">
+          <div className="grid gap-8 md:grid-cols-3">
 
-            <div className="text-5xl mb-4"></div>
+            <div className="rounded-2xl bg-blue-50 p-8">
 
-            <h2 className="text-2xl font-bold text-blue-900 mb-4">
-              Modalidades
-            </h2>
+              <div className="mb-4 text-4xl">🌱</div>
 
-            <ul className="list-disc pl-5 text-gray-700 space-y-2">
-              <li>Nivel 0</li>
-              <li>Alto rendimiento</li>
-              <li>Continuidad escolar</li>
-            </ul>
+              <h3 className="mb-4 text-xl font-bold text-blue-900">
+                Nivel 0
+              </h3>
+
+              <p className="leading-7 text-gray-600">
+                Refuerzo de fundamentos y conceptos básicos para construir
+                una base sólida y mejorar la comprensión de las asignaturas.
+              </p>
+
+            </div>
+
+            <div className="rounded-2xl bg-green-50 p-8">
+
+              <div className="mb-4 text-4xl">🚀</div>
+
+              <h3 className="mb-4 text-xl font-bold text-blue-900">
+                Alto rendimiento
+              </h3>
+
+              <p className="leading-7 text-gray-600">
+                Trabajo orientado a profundizar en los contenidos,
+                perfeccionar la resolución de problemas y alcanzar
+                objetivos académicos exigentes.
+              </p>
+
+            </div>
+
+            <div className="rounded-2xl bg-blue-50 p-8">
+
+              <div className="mb-4 text-4xl">📖</div>
+
+              <h3 className="mb-4 text-xl font-bold text-blue-900">
+                Continuidad escolar
+              </h3>
+
+              <p className="leading-7 text-gray-600">
+                Acompañamiento durante el curso para seguir las asignaturas,
+                reforzar contenidos y preparar controles y exámenes.
+              </p>
+
+            </div>
 
           </div>
 
-        </div>
+          <div className="mt-10 text-center">
+
+            <Link
+              href="/GRUPOS.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex rounded-xl bg-blue-900 px-8 py-4 font-bold text-white shadow-md transition hover:bg-blue-700"
+            >
+              Consultar todas las modalidades
+            </Link>
+
+          </div>
+
+        </section>
+
+        {/* ASIGNATURAS */}
+
+        <section className="mb-20">
+
+          <div className="mb-10 text-center">
+
+            <span className="text-sm font-bold uppercase tracking-[0.2em] text-green-700">
+              Áreas de estudio
+            </span>
+
+            <h2 className="mb-5 mt-3 text-3xl font-extrabold text-blue-900 md:text-4xl">
+              ¿Qué asignaturas trabajamos?
+            </h2>
+
+            <p className="mx-auto max-w-3xl text-lg leading-8 text-gray-600">
+              Ofrecemos apoyo en diferentes materias de Bachillerato,
+              preparación de la PAU y asignaturas universitarias.
+            </p>
+
+          </div>
+
+          <div className="rounded-3xl bg-gradient-to-r from-[#173c58] to-[#285b60] p-8 shadow-xl md:p-12">
+
+            <div className="grid gap-5 text-lg text-white md:grid-cols-3">
+
+              <p>✔ Química</p>
+              <p>✔ Matemáticas</p>
+              <p>✔ Física</p>
+              <p>✔ Química universitaria</p>
+
+
+            </div>
+
+          </div>
+
+        </section>
 
         {/* METODOLOGÍA */}
 
-        <div className="bg-white rounded-3xl shadow-xl p-10 mb-12">
+        <section className="mb-20">
 
-          <h2 className="text-3xl font-bold text-blue-900 mb-8">
-            ¿Cómo trabajamos?
+          <div className="mx-auto mb-12 max-w-4xl text-center">
+
+            <span className="text-sm font-bold uppercase tracking-[0.2em] text-green-700">
+              Nuestro método
+            </span>
+
+            <h2 className="mb-6 mt-3 text-3xl font-extrabold text-blue-900 md:text-4xl">
+              ¿Cómo trabajamos?
+            </h2>
+
+            <p className="text-lg leading-8 text-gray-600">
+              Combinamos explicaciones claras, práctica y seguimiento
+              para que los estudiantes aprovechen al máximo cada sesión.
+            </p>
+
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-3">
+
+            <div className="rounded-2xl border border-slate-100 bg-white p-7 shadow-md">
+
+              <span className="text-3xl font-extrabold text-green-600">
+                01
+              </span>
+
+              <h3 className="mb-3 mt-4 text-xl font-bold text-blue-900">
+                Explicaciones y dudas
+              </h3>
+
+              <p className="leading-7 text-gray-600">
+                Explicamos los conceptos fundamentales y resolvemos
+                las dudas de los estudiantes durante las clases.
+              </p>
+
+            </div>
+
+            <div className="rounded-2xl border border-slate-100 bg-white p-7 shadow-md">
+
+              <span className="text-3xl font-extrabold text-green-600">
+                02
+              </span>
+
+              <h3 className="mb-3 mt-4 text-xl font-bold text-blue-900">
+                Ejercicios prácticos
+              </h3>
+
+              <p className="leading-7 text-gray-600">
+                Trabajamos con ejercicios, problemas, esquemas y
+                actividades para afianzar los conocimientos.
+              </p>
+
+            </div>
+
+            <div className="rounded-2xl border border-slate-100 bg-white p-7 shadow-md">
+
+              <span className="text-3xl font-extrabold text-green-600">
+                03
+              </span>
+
+              <h3 className="mb-3 mt-4 text-xl font-bold text-blue-900">
+                Seguimiento continuo
+              </h3>
+
+              <p className="leading-7 text-gray-600">
+                Facilitamos materiales y grabaciones para repasar
+                y realizar un seguimiento del progreso académico.
+              </p>
+
+            </div>
+
+          </div>
+
+        </section>
+
+        {/* VENTAJAS */}
+
+        <section className="mb-20 rounded-3xl border border-slate-100 bg-white p-8 shadow-lg md:p-12">
+
+          <h2 className="mb-8 text-center text-3xl font-extrabold text-blue-900">
+            Ventajas de aprender en grupo
           </h2>
 
-          <div className="grid md:grid-cols-2 gap-8 text-gray-700">
+          <div className="grid gap-6 text-gray-700 md:grid-cols-2">
 
-            <ul className="space-y-4">
-              <li>✅ Clases online en directo gabadas, para que puedas acceder a ellas incluso después de la clase.</li>
-              <li>✅ Grupos pequeños y definidos por niveles y categorías</li>
+            <ul className="space-y-5 leading-7">
+              <li>✅ Atención cercana en grupos reducidos.</li>
+              <li>✅ Participación activa y resolución de dudas.</li>
+              <li>✅ Aprendizaje colaborativo.</li>
             </ul>
 
-            <ul className="space-y-4">
-              <li>✅ Clases online con pizarra digital, grabadas, para que puedas acceder al contenido en todo momento</li>
-              <li>✅ Material personalizado.</li>
-              <li>✅ Preparación de exámenes.</li>
-              <li>✅ Seguimiento continuo del progreso.</li>
+            <ul className="space-y-5 leading-7">
+              <li>✅ Clases online en directo.</li>
+              <li>✅ Grabaciones para repasar las sesiones.</li>
+              <li>✅ Material de apoyo y preparación de exámenes.</li>
             </ul>
 
           </div>
 
-        </div>
+        </section>
+
+        {/* CTA */}
+
+        <section className="mb-20 rounded-3xl bg-gradient-to-r from-[#173c58] to-[#285b60] px-6 py-16 text-center shadow-xl md:py-20">
+
+          <div className="mx-auto max-w-3xl">
+
+            <span className="text-sm font-bold uppercase tracking-[0.2em] text-green-200">
+              Empieza a aprender con nosotros
+            </span>
+
+            <h2 className="mb-6 mt-4 text-3xl font-extrabold leading-tight text-white md:text-4xl">
+              Encuentra el grupo que mejor se adapta a tus objetivos
+            </h2>
+
+            <p className="mb-9 text-lg leading-8 text-white">
+              Consulta nuestras modalidades y contacta con nosotros
+              para conocer los grupos disponibles y recibir asesoramiento
+              personalizado.
+            </p>
+
+            <Link
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex rounded-2xl bg-green-500 px-9 py-5 text-lg font-bold text-white shadow-lg transition hover:-translate-y-1 hover:bg-green-600"
+            >
+              Solicitar información por WhatsApp
+            </Link>
+
+          </div>
+
+        </section>
 
         {/* CONTACTO */}
 
-        <div className="bg-white rounded-3xl shadow-xl p-10">
+        <section className="rounded-3xl border border-slate-100 bg-white p-8 shadow-xl md:p-10">
 
-          <h2 className="text-3xl font-bold text-blue-900 mb-4">
-            Envíanos un mensaje
+          <h2 className="mb-4 text-3xl font-extrabold text-blue-900">
+            ¿Necesitas más información?
           </h2>
 
-          <p className="text-gray-700 text-lg mb-8">
-            Si necesitas más información sobre nuestras clases en grupo o quieres consultar disponibilidad, estaremos
+          <p className="mb-8 text-lg leading-8 text-gray-600">
+            Si tienes dudas sobre las clases grupales, las modalidades,
+            las asignaturas o la disponibilidad de los grupos, estaremos
             encantados de ayudarte.
           </p>
 
           <ContactForm />
 
-        </div>
+        </section>
 
       </div>
 
