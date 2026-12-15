@@ -6,7 +6,16 @@ export const metadata = {
     "Clases Online de Química y Matemáticas | Bachillerato, Selectividad y Universidad",
   description:
     "Clases particulares de Química y Matemáticas para Bachillerato, Selectividad (PAU) y universidad. Apoyo personalizado online y presencial en Málaga, Nerja y Vélez-Málaga.",
-};
+  keywords: [
+    "clases particulares universidad Málaga",
+    "clases particulares quimica organica Málaga",
+    "clases particulares quimica fisica Málaga",
+    "clases particulares bioquimica",
+    "clases particulares online",
+    "clases particulares química farmacéutica",
+    "clases partculares quimica medicina",
+  ],
+  };
 
 const whatsappUrl = `https://wa.me/34604332608?text=${encodeURIComponent(
   "Hola, me gustaría recibir información sobre los servicios de Academia Mente Abierta."

@@ -6,7 +6,18 @@ export const metadata = {
     "Clases de Bachillerato y Preparación PAU | Málaga, Nerja y Vélez-Málaga",
   description:
     "Clases particulares de Bachillerato y preparación de la PAU en Química, Física y Matemáticas. Apoyo personalizado online y presencial en Málaga, Nerja y Vélez-Málaga.",
-  openGraph: {
+    keywords: [
+    "clases particulares bachillerato Málaga",
+    "clases particulares selectividad Málaga",
+    "clases particulares online",
+    "clases particulares quimica",
+    "clases particulares fisica",
+    "clases particulares matematicas",
+    "preparacion PAU Málaga",
+    "preparacion selectividad Málaga",
+    "academia mente abierta",
+  ],
+    openGraph: {
     title: "Clases de Bachillerato y preparación de la PAU | Mente Abierta",
     description:
       "Refuerzo de Química, Física y Matemáticas para Bachillerato y Selectividad. Clases online y presenciales.",

@@ -7,7 +7,20 @@ export const metadata = {
     "Terapia Ocupacional en Málaga y Granada | Academia Mente Abierta",
   description:
     "Terapia ocupacional infantil y para mayores en Málaga y Granada. Atención a domicilio y en centros colaboradores. Intervención individualizada en autonomía, neurorehabilitación, desarrollo infantil y envejecimiento. Asesoramiento online a familias de toda España.",
-};
+  keywords: [
+    "terapia ocupacional Málaga",
+    "terapia ocupacional Granada",
+    "integración sensorial",
+    "selectividad alimentaria autismo",
+  
+    "terapia ocupacional infantil",
+    "terapia ocupacional para mayores",
+    "neurorehabilitación",
+    "desarrollo infantil",
+    "envejecimiento",
+    "asesoramiento a familias",
+  ],
+  };
 
 const whatsappUrl = `https://wa.me/34604332608?text=${encodeURIComponent(
   "Hola, me gustaría recibir información sobre los servicios de Academia Mente Abierta."
