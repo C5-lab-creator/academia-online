@@ -23,10 +23,10 @@ const team = [
     role: "Graduada en Terapia Ocupacional",
     specialty: "Formación completa en Integración Sensorial por USC",
     paragraphs: [
-      "Cuento con 4 años de experiencia en atención temprana, intervención directa, desarrollo de programas personalizados y asesoramiento a familias.",
-      "Mi trabajo se centra en la infancia y el envejecimiento normal y patológico, con especial atención a los trastornos del neurodesarrollo, la integración sensorial, la estimulación cognitiva en demencias y la neurorrehabilitación.",
-      "Diseño programas individualizados para niños, adultos y personas mayores, trabajando capacidades como la memoria, la atención, las funciones ejecutivas y el lenguaje.",
-      "También acompaño y asesoro a las familias para favorecer la continuidad de la intervención y trasladar los aprendizajes a la vida cotidiana.",
+      "Soy Sheila, graduada en Terapia Ocupacional y especializada en Integración Sensorial, con formación completa en este ámbito por la University of Southern California (USC)",
+      "Cuento con experiencia en diferentes áreas de la Terapia Ocupacional, especialmente en atención temprana, neurodesarrollo, integración sensorial, envejecimiento, demencias y neurorrehabilitación",
+      "Mi trabajo se centra en comprender las necesidades de cada persona y diseñar intervenciones individualizadas que favorezcan su autonomía, participación y calidad de vida",
+      "En Mente Abierta apuesto por una atención cercana y personalizada, adaptada a cada etapa de la vida y orientada a conseguir objetivos funcionales en el día a día."
     ],
     tags: [
       "Terapia ocupacional",
@@ -43,9 +43,10 @@ const team = [
     role: "Graduado en Química",
     specialty: "Máster en Profesorado · Profesor de Química y Ciencias",
     paragraphs: [
-      "Cuento con más de 8 años de experiencia en la enseñanza y preparación de estudiantes de Bachillerato y Universidad, tanto en academias presenciales como en modalidad online.",
-      "Mi metodología combina explicaciones claras, resolución práctica de ejercicios y seguimiento individualizado para que cada estudiante comprenda los contenidos y gane confianza.",
-      "Estoy especializado en Química y en la preparación de la Prueba de Acceso a la Universidad (PAU), adaptando las sesiones al nivel, objetivos y necesidades de cada alumno.",
+      "Soy Eduardo, graduado en Química y con Máster en Formación del Profesorado. Cuento con más de ocho años de experiencia impartiendo clases de ciencias y ayudando a estudiantes de diferentes niveles a alcanzar sus objetivos académicos.",
+      "Estoy especializado en la enseñanza de Química, Física y Matemáticas, especialmente en Bachillerato y en la preparación de las pruebas de acceso a la universidad (PAU).",
+      "Mi metodología se basa en explicar los conceptos de forma clara, trabajar los ejercicios paso a paso y ayudar al alumnado a comprender la materia, no solo a memorizar procedimientos.",
+      "En Mente Abierta trabajo para que cada estudiante tenga una preparación adaptada a su nivel, sus dificultades y sus objetivos, con especial atención a la preparación de la PAU."
     ],
     tags: [
       "Química",
