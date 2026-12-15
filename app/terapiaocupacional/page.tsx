@@ -12,7 +12,6 @@ export const metadata = {
     "terapia ocupacional Granada",
     "integración sensorial",
     "selectividad alimentaria autismo",
-  
     "terapia ocupacional infantil",
     "terapia ocupacional para mayores",
     "neurorehabilitación",

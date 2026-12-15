@@ -6,7 +6,16 @@ export const metadata = {
     "Clases de Química Universitaria | Online y Málaga – Mente Abierta",
   description:
     "Clases particulares de Química para estudiantes universitarios. Química General, Orgánica, Inorgánica, Analítica y más. Apoyo personalizado online y presencial en Málaga, Nerja y Vélez-Málaga.",
-  openGraph: {
+    keywords: [
+    "clases particulares universidad Málaga",
+    "clases particulares quimica organica Málaga",
+    "clases particulares quimica fisica Málaga",
+    "clases particulares bioquimica",
+    "clases particulares online",
+    "clases particulares química farmacéutica",
+    "clases partculares quimica medicina",
+  ],
+    openGraph: {
     title: "Clases particulares de Química Universitaria | Mente Abierta",
     description:
       "Apoyo universitario en asignaturas de Química. Explicaciones, ejercicios y preparación de exámenes con clases personalizadas.",
