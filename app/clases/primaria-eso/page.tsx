@@ -129,7 +129,7 @@ export default function PrimariaYESO() {
               </Link>
 
               <a
-                href="https://wa.me/34600000000"
+                href="https://wa.me/34604332608"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="rounded-xl border-2 border-green-600 px-7 py-4 text-center font-semibold text-green-700 transition hover:bg-green-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-700"
@@ -137,10 +137,6 @@ export default function PrimariaYESO() {
                 Consultar por WhatsApp
               </a>
             </div>
-            <p className="mt-3 text-xs text-gray-500">
-              Sustituye el número de WhatsApp de ejemplo por el teléfono real
-              antes de publicar.
-            </p>
           </div>
 
           <div className="relative min-h-[300px] overflow-hidden rounded-2xl md:min-h-[470px]">
