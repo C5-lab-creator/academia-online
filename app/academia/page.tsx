@@ -107,7 +107,7 @@ export default function Academia() {
 
           <h1 className="font-extrabold text-blue-900 mb-5 leading-tight"
             style={{ fontSize: "clamp(1.8rem, 6vw, 3rem)" }}>
-            Academia online y clases particulares de Ciencias
+            Academia online de Química, Física y Matemáticas para ESO, Bachillerato y Universidad
           </h1>
 
           <p className="text-gray-600 text-base sm:text-lg max-w-4xl mx-auto leading-8">
