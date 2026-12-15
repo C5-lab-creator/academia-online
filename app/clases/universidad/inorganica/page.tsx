@@ -1,11 +1,12 @@
+
 import Link from "next/link";
 import Image from "next/image";
 import ContactForm from "./contact";
 
 export const metadata = {
-  title: "Clases Particulares de Química Inorgánica para Universidad | Mente Abierta",
+  title: "Clases Particulares de Química Inorgánica Universitaria | Mente Abierta",
   description:
-    "Clases particulares de Química Inorgánica para universitarios. Refuerza formulación, estructura atómica, enlace químico, química de coordinación y reactividad con ejercicios y preparación de exámenes online.",
+    "Clases particulares de Química Inorgánica para estudiantes universitarios de Química, Farmacia y otras carreras científicas. Refuerzo de formulación, estructura atómica, enlace químico, química de coordinación y reactividad. Clases online y presenciales en Málaga, Nerja y Vélez-Málaga.",
 };
 
 export default function Universidad() {
@@ -28,16 +29,25 @@ export default function Universidad() {
 
               <p className="text-gray-700 text-lg leading-8 mb-6">
                 Clases particulares de Química Inorgánica para estudiantes
-                universitarios de diferentes grados, adaptadas al nivel,
-                objetivos y necesidades de cada alumno. Trabajamos tanto la
-                comprensión de la teoría como la resolución de ejercicios,
-                problemas y preparación de prácticas y exámenes.
+                universitarios de diferentes grados, especialmente de
+                Química, Farmacia y otras titulaciones científicas.
+                Trabajamos la formulación, estructura atómica, enlace químico,
+                química de coordinación y reactividad mediante explicaciones
+                claras y resolución de problemas.
               </p>
 
-              <Link href="/reservas?servicio=quimicainorganica">
-                <button className="bg-blue-900 hover:bg-blue-700 text-white px-8 py-4 rounded-xl font-semibold transition">
-                  Reservar una clase
-                </button>
+              <p className="text-gray-700 text-lg leading-8 mb-6">
+                Adaptamos las clases al temario de cada universidad y a las
+                necesidades del estudiante, con preparación de ejercicios,
+                prácticas y exámenes universitarios. Clases online y
+                presenciales en Málaga, Nerja y Vélez-Málaga.
+              </p>
+
+              <Link
+                href="/reservas?servicio=quimicainorganica"
+                className="inline-block bg-blue-900 hover:bg-blue-700 text-white px-8 py-4 rounded-xl font-semibold transition"
+              >
+                Reservar una clase
               </Link>
 
             </div>
@@ -46,7 +56,7 @@ export default function Universidad() {
 
               <Image
                 src="/quimicainorganica.jpeg"
-                alt="Química Inorgánica"
+                alt="Clases particulares de Química Inorgánica universitaria"
                 width={450}
                 height={320}
                 className="rounded-2xl shadow-lg object-cover w-full"
@@ -61,7 +71,7 @@ export default function Universidad() {
         {/* SERVICIOS */}
 
         <h2 className="text-3xl font-bold text-blue-900 text-center mb-8">
-          ¿Qué ofrecemos?
+          ¿Qué ofrecemos en nuestras clases de Química Inorgánica?
         </h2>
 
         <div className="grid md:grid-cols-3 gap-8 mb-14">
@@ -75,8 +85,10 @@ export default function Universidad() {
             </h3>
 
             <p className="text-gray-700 leading-7">
-              Explicaciones adaptadas al nivel y ritmo de aprendizaje de cada
-              estudiante para facilitar la comprensión de la asignatura.
+              Explicaciones adaptadas al nivel y ritmo de aprendizaje de
+              cada estudiante. Reforzamos los fundamentos de la Química
+              Inorgánica para conseguir una comprensión sólida de la
+              asignatura.
             </p>
 
           </div>
@@ -90,8 +102,9 @@ export default function Universidad() {
             </h3>
 
             <p className="text-gray-700 leading-7">
-              Resolución de problemas, boletines, prácticas de laboratorio y
-              preparación específica para exámenes universitarios.
+              Resolución de problemas, boletines, ejercicios de formulación,
+              química de coordinación, reactividad y preparación específica
+              para parciales y exámenes finales universitarios.
             </p>
 
           </div>
@@ -101,13 +114,47 @@ export default function Universidad() {
             <div className="text-5xl mb-4">💻</div>
 
             <h3 className="text-xl font-bold text-blue-900 mb-4">
-              Clases online
+              Clases online y presenciales
             </h3>
 
             <p className="text-gray-700 leading-7">
-              Clases en directo mediante pizarra digital con seguimiento
-              personalizado y material complementario.
+              Clases online en directo mediante pizarra digital y
+              posibilidad de clases presenciales en Málaga, Nerja y
+              Vélez-Málaga, con seguimiento personalizado.
             </p>
+
+          </div>
+
+        </div>
+
+        {/* CONTENIDOS */}
+
+        <div className="bg-white rounded-3xl shadow-xl p-10 mb-12">
+
+          <h2 className="text-3xl font-bold text-blue-900 mb-8">
+            Contenidos de Química Inorgánica
+          </h2>
+
+          <p className="text-gray-700 leading-7 mb-6">
+            Reforzamos los principales bloques de la asignatura,
+            adaptándonos al programa y a los materiales de cada universidad.
+          </p>
+
+          <div className="grid md:grid-cols-2 gap-6 text-gray-700">
+
+            <ul className="space-y-4">
+              <li>✅ Estructura atómica y configuración electrónica.</li>
+              <li>✅ Tabla periódica y propiedades periódicas.</li>
+              <li>✅ Enlace químico y geometría molecular.</li>
+              <li>✅ Formulación y nomenclatura inorgánica.</li>
+            </ul>
+
+            <ul className="space-y-4">
+              <li>✅ Química de coordinación y complejos.</li>
+              <li>✅ Compuestos y reacciones inorgánicas.</li>
+              <li>✅ Reactividad y propiedades químicas.</li>
+              <li>✅ Resolución de problemas y ejercicios universitarios.</li>
+            </ul>
 
           </div>
 
@@ -124,17 +171,17 @@ export default function Universidad() {
           <div className="grid md:grid-cols-2 gap-8 text-gray-700">
 
             <ul className="space-y-4">
-              <li>✅ Explicación clara y sencilla de la teoría.</li>
-              <li>✅ Resolución guiada de ejercicios.</li>
+              <li>✅ Explicación clara y estructurada de la teoría.</li>
+              <li>✅ Resolución guiada de ejercicios y problemas.</li>
               <li>✅ Preparación de prácticas de laboratorio.</li>
-              <li>✅ Simulación de exámenes.</li>
+              <li>✅ Simulación y resolución de exámenes.</li>
             </ul>
 
             <ul className="space-y-4">
               <li>✅ Clases online con pizarra digital.</li>
-              <li>✅ Material personalizado.</li>
-              <li>✅ Seguimiento continuo.</li>
-              <li>✅ Adaptación al ritmo del alumno.</li>
+              <li>✅ Material de apoyo personalizado.</li>
+              <li>✅ Seguimiento continuo del aprendizaje.</li>
+              <li>✅ Adaptación al ritmo y necesidades del alumno.</li>
             </ul>
 
           </div>
@@ -146,14 +193,16 @@ export default function Universidad() {
         <div className="bg-blue-900 text-white rounded-3xl shadow-xl p-10 mb-12">
 
           <h2 className="text-3xl font-bold mb-6">
-            Modalidades
+            Modalidades de las clases
           </h2>
 
           <div className="grid md:grid-cols-2 gap-4 text-lg">
 
-            <p>✔ Clases individuales.</p>
+            <p>✔ Clases individuales personalizadas.</p>
             <p>✔ Clases grupales.</p>
             <p>✔ Modalidad online.</p>
+            <p>✔ Clases presenciales en Málaga, Nerja y Vélez-Málaga.</p>
+            <p>✔ Preparación intensiva de exámenes.</p>
             <p>✔ Horarios flexibles.</p>
 
           </div>
@@ -164,12 +213,11 @@ export default function Universidad() {
 
         <div className="text-center mb-14">
 
-          <Link href="/reservas?servicio=quimicainorganica">
-
-            <button className="bg-green-600 hover:bg-green-700 text-white text-xl font-bold px-10 py-5 rounded-2xl transition">
-              Reservar una clase
-            </button>
-
+          <Link
+            href="/reservas?servicio=quimicainorganica"
+            className="inline-block bg-green-600 hover:bg-green-700 text-white text-xl font-bold px-10 py-5 rounded-2xl transition"
+          >
+            Reservar una clase
           </Link>
 
         </div>
@@ -183,9 +231,10 @@ export default function Universidad() {
           </h2>
 
           <p className="text-gray-700 text-lg mb-8">
-            Si tienes dudas sobre nuestras clases de Química Inorgánica, la
-            metodología, la disponibilidad o deseas recibir asesoramiento
-            personalizado, estaremos encantados de ayudarte.
+            Si necesitas ayuda con Química Inorgánica, quieres preparar
+            un examen universitario o deseas consultar disponibilidad
+            de clases particulares, ponte en contacto con nosotros.
+            Estaremos encantados de ofrecerte asesoramiento personalizado.
           </p>
 
           <ContactForm />

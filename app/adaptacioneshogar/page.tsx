@@ -1,154 +1,267 @@
+
 import Link from "next/link";
-import Image from "next/image";
 import ContactForm from "./contactForm";
 
 export const metadata = {
   title: "Adaptaciones del Hogar para Mayores y Discapacidad | Mente Abierta",
   description:
-    "Adaptamos viviendas para personas mayores y con discapacidad. Mejoramos la accesibilidad, seguridad y autonomía en el hogar con soluciones personalizadas.",
+    "Asesoramiento en adaptaciones del hogar para personas mayores y con discapacidad. Mejoramos la accesibilidad, la seguridad y la autonomía mediante recomendaciones personalizadas.",
+  openGraph: {
+    title: "Adaptaciones del hogar | Mente Abierta",
+    description:
+      "Valoración del entorno doméstico y asesoramiento para mejorar la accesibilidad, la seguridad y la autonomía personal.",
+    type: "website",
+    locale: "es_ES",
+  },
 };
 
-export default function Envejecimiento() {
+const servicios = [
+  {
+    icon: "🏠",
+    title: "Valoración del entorno doméstico",
+    description:
+      "Analizamos las características de la vivienda y las actividades cotidianas para identificar barreras y posibles mejoras en la accesibilidad, la movilidad y la seguridad.",
+  },
+  {
+    icon: "♿",
+    title: "Productos de apoyo y recomendaciones",
+    description:
+      "Orientamos sobre productos de apoyo y soluciones que pueden facilitar tareas diarias como el aseo, el vestido, los desplazamientos y las actividades dentro del hogar.",
+  },
+  {
+    icon: "👨‍👩‍👧",
+    title: "Asesoramiento familiar y plan personalizado",
+    description:
+      "Ofrecemos orientación a familiares y cuidadores y elaboramos recomendaciones adaptadas a las necesidades, capacidades y objetivos de cada persona.",
+  },
+];
+
+export default function AdaptacionesHogar() {
+  const serviceSchema = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: "Adaptaciones del hogar",
+    serviceType: "Asesoramiento en accesibilidad y adaptación del entorno doméstico",
+    description:
+      "Valoración del entorno doméstico y asesoramiento personalizado para favorecer la autonomía, la accesibilidad y la seguridad de personas mayores y personas con discapacidad.",
+    provider: {
+      "@type": "Organization",
+      name: "Mente Abierta Academia",
+    },
+    audience: {
+      "@type": "Audience",
+      audienceType:
+        "Personas mayores, personas con discapacidad, familiares y cuidadores",
+    },
+  };
+
   return (
     <main className="min-h-screen bg-gradient-to-b from-blue-50 via-white to-green-50 py-12 px-6">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(serviceSchema).replace(/</g, "\\u003c"),
+        }}
+      />
 
       <div className="max-w-7xl mx-auto">
-
         {/* CABECERA */}
 
-        <div className="bg-white rounded-3xl shadow-xl p-8 mb-12">
+        <section className="bg-white rounded-3xl shadow-xl p-8 md:p-12 mb-12">
+          <div className="max-w-4xl mx-auto text-center">
+            <span className="inline-block text-sm font-semibold text-green-700 bg-green-50 px-4 py-2 rounded-full mb-5">
+              Terapia Ocupacional
+            </span>
 
-          <div className="flex flex-col md:flex-row items-center gap-10">
+            <h1 className="text-3xl md:text-5xl font-bold text-blue-900 mb-6">
+              Adaptaciones del hogar para mejorar la autonomía y la seguridad
+            </h1>
 
-            <div className="flex-1">
+            <p className="text-gray-700 text-lg leading-8 mb-8">
+              El entorno en el que vivimos influye directamente en nuestra
+              capacidad para realizar las actividades de la vida diaria.
+              Mediante la valoración del hogar y el asesoramiento personalizado,
+              ayudamos a identificar barreras y proponer soluciones que
+              faciliten la autonomía, la accesibilidad y el bienestar en casa.
+            </p>
 
-              <h1 className="text-4xl font-bold text-blue-900 mb-6">
-                Adaptaciones en el Hogar 
-              </h1>
+            <p className="text-gray-700 leading-7 mb-8">
+              Este servicio está dirigido a personas mayores, personas con
+              discapacidad y familias que desean adaptar su vivienda a sus
+              necesidades y circunstancias.
+            </p>
 
-              <p className="text-gray-700 text-lg leading-8 mb-6">
-               Adaptaciones en el hogar, promoviendo la autonomía, seguridad y bienestar en el entorno doméstico.
-              </p>
-
-              <Link href="/reservas?servicio=adaptacioneshogar">
-                <button className="bg-blue-900 hover:bg-blue-700 text-white px-8 py-4 rounded-xl font-semibold transition">
-                  Solicitar una valoración
-                </button>
-              </Link>
-
-            </div>
-
+            <Link
+              href="/reservas?servicio=adaptacioneshogar"
+              className="inline-flex items-center justify-center bg-blue-900 hover:bg-blue-700 text-white px-8 py-4 rounded-xl font-semibold transition"
+            >
+              Solicitar una valoración
+            </Link>
           </div>
-
-        </div>
+        </section>
 
         {/* SERVICIOS */}
 
-        <h2 className="text-3xl font-bold text-blue-900 text-center mb-8">
-          ¿Qué ofrecemos?
-        </h2>
+        <section className="mb-14" aria-labelledby="servicios-title">
+          <div className="text-center mb-8">
+            <h2
+              id="servicios-title"
+              className="text-3xl font-bold text-blue-900 mb-4"
+            >
+              ¿En qué consiste el servicio?
+            </h2>
 
-        <div className="grid md:grid-cols-3 gap-8 mb-14">
-
-          <div className="bg-white rounded-3xl shadow-xl p-8">
-
-            <div className="text-5xl mb-4"></div>
-
-            <h3 className="text-xl font-bold text-blue-900 mb-4">
-                Valoracion del entorno y asesoramiento familiar
-            </h3>
-
-            <p className="text-gray-700 leading-7">
-              Adaptaciones en el hogar, productos de apoyo, organizacion de rutinas, estrategias para cuidadores, adaptacion de actividades, recomendaciones para favoecer la independencia.
+            <p className="text-gray-700 text-lg leading-7 max-w-3xl mx-auto">
+              Estudiamos las necesidades de cada persona y proponemos
+              recomendaciones prácticas para que su vivienda responda mejor
+              a sus capacidades y actividades cotidianas.
             </p>
-
           </div>
 
-          <div className="bg-white rounded-3xl shadow-xl p-8">
+          <div className="grid md:grid-cols-3 gap-8">
+            {servicios.map((servicio) => (
+              <article
+                key={servicio.title}
+                className="bg-white rounded-3xl shadow-xl p-8"
+              >
+                <div
+                  className="text-5xl mb-5"
+                  aria-hidden="true"
+                >
+                  {servicio.icon}
+                </div>
 
-            <div className="text-5xl mb-4">👨‍👩‍👧</div>
+                <h3 className="text-xl font-bold text-blue-900 mb-4">
+                  {servicio.title}
+                </h3>
 
-            <h3 className="text-xl font-bold text-blue-900 mb-4">
-              Asesoramiento Familiar
-            </h3>
-
-            <p className="text-gray-700 leading-7">
-              Orientación y apoyo a familiares y cuidadores para afrontar el día
-              a día con mayor seguridad y confianza.
-            </p>
-
+                <p className="text-gray-700 leading-7">
+                  {servicio.description}
+                </p>
+              </article>
+            ))}
           </div>
+        </section>
 
-          <div className="bg-white rounded-3xl shadow-xl p-8">
+        {/* EJEMPLOS DE ADAPTACIONES */}
 
-            <div className="text-5xl mb-4">👨‍👩‍👧</div>
+        <section className="bg-white rounded-3xl shadow-xl p-8 md:p-10 mb-12">
+          <h2 className="text-3xl font-bold text-blue-900 mb-6">
+            ¿Qué aspectos del hogar se pueden mejorar?
+          </h2>
 
-            <h3 className="text-xl font-bold text-blue-900 mb-4">
-              Elaboración de un plan de acción personalizado
-            </h3>
+          <p className="text-gray-700 leading-7 mb-6">
+            Cada vivienda y cada persona presentan necesidades diferentes.
+            Algunos aspectos que pueden valorarse durante el asesoramiento son:
+          </p>
 
-            <p className="text-gray-700 leading-7">
-                Desarrollo de un plan de acción adaptado a las necesidades y objetivos de cada persona, con recomendaciones específicas para mejorar la autonomía y seguridad en el hogar.
-            </p>
+          <div className="grid md:grid-cols-2 gap-6 text-gray-700">
+            <ul className="space-y-4">
+              <li>✅ Eliminación o reducción de barreras arquitectónicas.</li>
+              <li>✅ Accesibilidad en entradas, pasillos y zonas de paso.</li>
+              <li>✅ Seguridad en el baño y otras zonas de riesgo.</li>
+              <li>✅ Organización del mobiliario y los espacios de uso diario.</li>
+            </ul>
 
+            <ul className="space-y-4">
+              <li>✅ Recomendaciones sobre productos de apoyo.</li>
+              <li>✅ Adaptación del entorno para facilitar las transferencias.</li>
+              <li>✅ Estrategias para favorecer la autonomía personal.</li>
+              <li>✅ Orientación a familiares y personas cuidadoras.</li>
+            </ul>
           </div>
-
-        </div>
+        </section>
 
         {/* METODOLOGÍA */}
 
-        <div className="bg-white rounded-3xl shadow-xl p-10 mb-12">
-
+        <section className="bg-white rounded-3xl shadow-xl p-8 md:p-10 mb-12">
           <h2 className="text-3xl font-bold text-blue-900 mb-8">
             ¿Cómo trabajamos?
           </h2>
 
-          <div className="grid md:grid-cols-2 gap-8 text-gray-700">
+          <div className="grid md:grid-cols-2 gap-8">
+            <div>
+              <h3 className="text-xl font-bold text-blue-900 mb-3">
+                1. Valoración inicial
+              </h3>
+              <p className="text-gray-700 leading-7">
+                Conocemos las necesidades, capacidades y dificultades de la
+                persona, así como las características de su entorno doméstico.
+              </p>
+            </div>
 
-            <ul className="space-y-4">
-              <li>✅ Valoración inicial individual.</li>
-              <li>✅ Objetivos personalizados.</li>
-              <li>✅ Asesoramiento personalizado para el hogar.</li>
-              <li>✅ Seguimiento continuo.</li>
-            </ul>
+            <div>
+              <h3 className="text-xl font-bold text-blue-900 mb-3">
+                2. Identificación de necesidades
+              </h3>
+              <p className="text-gray-700 leading-7">
+                Identificamos las barreras que pueden dificultar las
+                actividades cotidianas y los aspectos del hogar que conviene
+                mejorar.
+              </p>
+            </div>
 
+            <div>
+              <h3 className="text-xl font-bold text-blue-900 mb-3">
+                3. Recomendaciones personalizadas
+              </h3>
+              <p className="text-gray-700 leading-7">
+                Proponemos soluciones y estrategias adaptadas a cada situación,
+                teniendo en cuenta las prioridades y posibilidades de la
+                persona y su familia.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="text-xl font-bold text-blue-900 mb-3">
+                4. Orientación y seguimiento
+              </h3>
+              <p className="text-gray-700 leading-7">
+                Ofrecemos orientación para aplicar las recomendaciones y
+                revisar las necesidades que puedan surgir durante el proceso.
+              </p>
+            </div>
           </div>
+        </section>
 
-        </div>
+        {/* CTA */}
 
-        {/* BOTÓN */}
+        <section className="text-center mb-14 px-4">
+          <h2 className="text-3xl font-bold text-blue-900 mb-5">
+            Un hogar adaptado puede facilitar el día a día
+          </h2>
 
-        <div className="text-center mb-14">
+          <p className="text-gray-700 text-lg leading-7 max-w-3xl mx-auto mb-8">
+            Si necesitas orientación para mejorar la accesibilidad y la
+            seguridad de una vivienda, podemos ayudarte a valorar las
+            necesidades y estudiar posibles soluciones.
+          </p>
 
-          <Link href="/reservas?servicio=adaptacioneshogar">
-
-            <button className="bg-green-600 hover:bg-green-700 text-white text-xl font-bold px-10 py-5 rounded-2xl transition">
-              Solicitar una valoración
-            </button>
-
+          <Link
+            href="/reservas?servicio=adaptacioneshogar"
+            className="inline-flex items-center justify-center bg-green-600 hover:bg-green-700 text-white text-lg font-bold px-10 py-5 rounded-2xl transition"
+          >
+            Solicitar una valoración
           </Link>
-
-        </div>
+        </section>
 
         {/* CONTACTO */}
 
-        <div className="bg-white rounded-3xl shadow-xl p-10">
-
+        <section className="bg-white rounded-3xl shadow-xl p-8 md:p-10">
           <h2 className="text-3xl font-bold text-blue-900 mb-4">
             ¿Necesitas más información?
           </h2>
 
-          <p className="text-gray-700 text-lg mb-8">
-            Si deseas conocer cómo podemos ayudarte o necesitas orientación
-            sobre cómo adaptar tu hogar para mejorar la autonomía y seguridad, no dudes en ponerte en contacto con nosotros. Nuestro equipo estará encantado de atenderte y ofrecerte la mejor solución para tus necesidades.
+          <p className="text-gray-700 text-lg leading-7 mb-8">
+            Si quieres conocer mejor nuestro servicio de adaptación del hogar
+            o necesitas asesoramiento sobre accesibilidad, productos de apoyo
+            y autonomía personal, ponte en contacto con nosotros. Estaremos
+            encantados de escuchar tu caso y orientarte.
           </p>
 
           <ContactForm />
-
-        </div>
-
+        </section>
       </div>
-
     </main>
   );
 }
