@@ -8,7 +8,14 @@ export const metadata = {
     "Academia Online de Química, Física y Matemáticas | Selectividad PAU",
   description:
     "Clases particulares de Química, Física y Matemáticas para ESO, Bachillerato y Universidad. Preparación Selectividad PAU, clases online y formación grabada.",
-  alternates: {
+   keywords: [
+    "clases particulares bachillerato Málaga",
+    "academia online",
+    "preparación selectividad química",
+    "preparación selectividad física",
+    "preparación selectividad matemáticas",
+  ],
+    alternates: {
     canonical: "https://www.academia-menteabierta.com/academia",
   },
   openGraph: {
