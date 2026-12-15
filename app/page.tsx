@@ -278,141 +278,196 @@ export default function Home() {
 
       </section>
 
-      {/* TARJETAS PRINCIPALES */}
 
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-8 sm:pb-12">
+{/* TARJETAS PRINCIPALES */}
+<section className="max-w-7xl mx-auto px-4 sm:px-6 pb-10 sm:pb-16">
+  <div className="text-center mb-8 sm:mb-12">
+    <span className="text-sm font-bold uppercase tracking-widest text-green-700">
+      Nuestros servicios
+    </span>
+    <h2 className="text-3xl sm:text-4xl font-extrabold text-blue-900 mt-3">
+      ¿Cómo podemos ayudarte?
+    </h2>
+    <p className="text-gray-600 text-base sm:text-lg mt-4 max-w-3xl mx-auto leading-7">
+      En Academia Mente Abierta ofrecemos formación académica y
+      terapia ocupacional con atención personalizada y adaptada
+      a las necesidades de cada persona.
+    </p>
+  </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-8">
+  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
 
-          {/* ACADEMIA */}
+    {/* TARJETA ACADEMIA */}
+    <Link
+      href="/academia"
+      className="group flex flex-col bg-white rounded-3xl shadow-xl
+      border border-blue-100 overflow-hidden hover:shadow-2xl
+      lg:hover:-translate-y-2 transition-all duration-300
+      focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-300"
+    >
+      <div className="h-2 bg-gradient-to-r from-sky-400 via-blue-600 to-indigo-600" />
 
-          <Link
-            href="/academia"
-            className="bg-white rounded-2xl sm:rounded-3xl shadow-xl border border-gray-100 overflow-hidden lg:hover:-translate-y-1 hover:shadow-2xl transition-all duration-300 group"
-          >
+      <div className="p-6 sm:p-9 flex flex-col flex-1">
 
-            <div className="p-5 sm:p-8 h-full flex flex-col">
+        <div className="flex items-center justify-between gap-4 mb-7">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-widest text-blue-600">
+              Formación académica
+            </span>
+            <h3 className="text-2xl sm:text-3xl font-extrabold text-blue-900 mt-2">
+              Academia online
+            </h3>
+            <div className="w-16 h-1 bg-blue-600 rounded-full mt-3" />
+          </div>
 
-              <ScrollReveal>
-
-                <div className="flex items-start sm:items-center justify-between gap-3 mb-5 sm:mb-8">
-
-                  <div className="min-w-0">
-
-                    <h2 className="text-2xl sm:text-3xl font-bold text-blue-900 mb-2 leading-tight">
-                      ACADEMIA ONLINE
-                    </h2>
-
-                    <div className="w-16 sm:w-20 h-1 bg-blue-600 rounded-full" />
-
-                  </div>
-
-                  <div className="flex gap-2 sm:gap-3">
-
-                    <div className="bg-sky-100 rounded-full p-2.5 sm:p-4">
-                      <FlaskConical className="w-6 h-6 sm:w-10 sm:h-10 text-sky-600" />
-                    </div>
-
-                    <div className="bg-blue-100 rounded-full p-2.5 sm:p-4">
-                      <Atom className="w-6 h-6 sm:w-10 sm:h-10 text-blue-700" />
-                    </div>
-
-                  </div>
-
-                </div>
-
-                <p className="text-gray-700 text-base sm:text-lg leading-7 sm:leading-8 flex-1">
-
-                  Clases online de Química, Física y Matemáticas
-                  y preparación personalizada para Selectividad
-                  (PAU). Apoyo académico adaptado al ritmo
-                  de cada estudiante.
-
-                </p>
-
-                <div className="mt-5 sm:mt-8">
-
-                  <span className="flex sm:inline-flex w-full sm:w-auto justify-center items-center min-h-[48px] bg-blue-700 text-white px-6 py-3 rounded-xl font-semibold group-hover:bg-blue-800 transition">
-                    Descubrir más →
-                  </span>
-
-                </div>
-
-              </ScrollReveal>
-
+          <div className="flex gap-2 shrink-0">
+            <div className="bg-sky-100 rounded-2xl p-3 sm:p-4">
+              <FlaskConical className="w-8 h-8 sm:w-10 sm:h-10 text-sky-600" />
             </div>
-
-          </Link>
-
-          {/* TERAPIA OCUPACIONAL */}
-
-          <Link
-            href="/terapiaocupacional"
-            className="bg-white rounded-2xl sm:rounded-3xl shadow-xl border border-gray-100 overflow-hidden lg:hover:-translate-y-1 hover:shadow-2xl transition-all duration-300 group"
-          >
-
-            <div className="p-5 sm:p-8 h-full flex flex-col">
-
-              <ScrollReveal>
-
-                <div className="flex items-start sm:items-center justify-between gap-3 mb-5 sm:mb-8">
-
-                  <div className="min-w-0">
-
-                    <h2 className="text-2xl sm:text-3xl font-bold text-blue-900 mb-2 leading-tight">
-                      TERAPIA OCUPACIONAL
-                    </h2>
-
-                    <div className="w-16 sm:w-20 h-1 bg-green-600 rounded-full" />
-
-                  </div>
-
-                  <div className="flex gap-2 sm:gap-3">
-
-                    <div className="bg-green-100 rounded-full p-2.5 sm:p-4">
-                      <Puzzle className="w-6 h-6 sm:w-10 sm:h-10 text-green-600" />
-                    </div>
-
-                    <div className="bg-lime-100 rounded-full p-2.5 sm:p-4">
-                      <Leaf className="w-6 h-6 sm:w-10 sm:h-10 text-lime-600" />
-                    </div>
-
-                  </div>
-
-                </div>
-
-                <p className="text-gray-700 text-base sm:text-lg leading-7 sm:leading-8 flex-1">
-
-                  Terapia ocupacional presencial en Málaga y Granada,
-                  con desplazamiento a domicilios y centros
-                  colaboradores. Intervención en infancia,
-                  neurodesarrollo, integración sensorial,
-                  rehabilitación física y estimulación cognitiva.
-
-                </p>
-
-                <p className="text-gray-700 text-base sm:text-lg leading-7 mt-4">
-                  También ofrecemos asesoramiento y apoyo online
-                  a familias de toda España.
-                </p>
-
-                <div className="mt-5 sm:mt-8">
-
-                  <span className="flex sm:inline-flex w-full sm:w-auto justify-center items-center min-h-[48px] bg-green-700 text-white px-6 py-3 rounded-xl font-semibold group-hover:bg-green-800 transition">
-                    Descubrir más →
-                  </span>
-
-                </div>
-
-              </ScrollReveal>
-
+            <div className="bg-blue-100 rounded-2xl p-3 sm:p-4">
+              <Atom className="w-8 h-8 sm:w-10 sm:h-10 text-blue-700" />
             </div>
-
-          </Link>
-
+          </div>
         </div>
 
-      </section>
+        <p className="text-gray-700 leading-7 mb-6">
+          Clases particulares online y preparación personalizada
+          para estudiantes que quieren mejorar sus resultados
+          académicos y alcanzar sus objetivos.
+        </p>
+
+        <h4 className="font-bold text-blue-900 mb-4 text-lg">
+          ¿Qué ofrecemos?
+        </h4>
+
+        <ul className="grid sm:grid-cols-2 gap-3 text-gray-700 mb-7">
+          {[
+            "Preparación para Selectividad (PAU)",
+            "Clases de Química",
+            "Clases de Física",
+            "Clases de Matemáticas",
+            "Apoyo académico personalizado",
+            "Seguimiento del aprendizaje",
+            "Apoyo universitario y preparación de exámenes",
+          ].map((item) => (
+            <li key={item} className="flex items-start gap-2 text-sm sm:text-base">
+              <span className="text-blue-600 font-bold">✓</span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-auto rounded-2xl bg-blue-50 border border-blue-100 p-4 mb-6">
+          <p className="font-semibold text-blue-900 mb-1">
+            Clases online desde cualquier lugar
+          </p>
+          <p className="text-sm text-gray-600 leading-6">
+            Enseñanza individualizada, metodología práctica
+            y atención adaptada al ritmo de cada estudiante.
+          </p>
+        </div>
+
+        <span className="flex justify-center items-center min-h-[52px]
+          bg-blue-700 group-hover:bg-blue-800 text-white px-6 py-3
+          rounded-xl font-bold transition">
+          Descubrir nuestra academia →
+        </span>
+      </div>
+    </Link>
+
+    {/* TARJETA TERAPIA OCUPACIONAL */}
+    <Link
+      href="/terapiaocupacional"
+      className="group flex flex-col bg-white rounded-3xl shadow-xl
+      border border-green-100 overflow-hidden hover:shadow-2xl
+      lg:hover:-translate-y-2 transition-all duration-300
+      focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-300"
+    >
+      <div className="h-2 bg-gradient-to-r from-green-400 via-green-600 to-lime-500" />
+
+      <div className="p-6 sm:p-9 flex flex-col flex-1">
+
+        <div className="flex items-center justify-between gap-4 mb-7">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-widest text-green-700">
+              Salud y autonomía personal
+            </span>
+            <h3 className="text-2xl sm:text-3xl font-extrabold text-blue-900 mt-2">
+              Terapia ocupacional
+            </h3>
+            <div className="w-16 h-1 bg-green-600 rounded-full mt-3" />
+          </div>
+
+          <div className="flex gap-2 shrink-0">
+            <div className="bg-green-100 rounded-2xl p-3 sm:p-4">
+              <Puzzle className="w-8 h-8 sm:w-10 sm:h-10 text-green-600" />
+            </div>
+            <div className="bg-lime-100 rounded-2xl p-3 sm:p-4">
+              <Leaf className="w-8 h-8 sm:w-10 sm:h-10 text-lime-600" />
+            </div>
+          </div>
+        </div>
+
+        <p className="text-gray-700 leading-7 mb-6">
+          Intervención individualizada para niños, adultos y
+          personas mayores, orientada a mejorar la autonomía,
+          la participación y la calidad de vida.
+        </p>
+
+        <h4 className="font-bold text-blue-900 mb-4 text-lg">
+          Áreas de intervención
+        </h4>
+
+        <ul className="grid sm:grid-cols-2 gap-3 text-gray-700 mb-7">
+          {[
+            "Terapia ocupacional infantil",
+            "Integración sensorial",
+            "Neurodesarrollo y autismo",
+            "Estimulación cognitiva",
+            "Demencias y envejecimiento",
+            "Neurorrehabilitación",
+            "Rehabilitación física",
+            "Adaptaciones del hogar"
+          ].map((item) => (
+            <li key={item} className="flex items-start gap-2 text-sm sm:text-base">
+              <span className="text-green-600 font-bold">✓</span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+
+        <div className="space-y-3 mb-6">
+          <div className="rounded-xl bg-green-50 border border-green-100 p-4">
+            <p className="font-bold text-green-900 mb-1">
+              📍 Atención presencial
+            </p>
+            <p className="text-sm text-gray-700 leading-6">
+              Málaga y Granada. Nos desplazamos a domicilios
+              y trabajamos en centros colaboradores.
+            </p>
+          </div>
+
+          <div className="rounded-xl bg-blue-50 border border-blue-100 p-4">
+            <p className="font-bold text-blue-900 mb-1">
+              💻 Asesoramiento online a familias
+            </p>
+            <p className="text-sm text-gray-700 leading-6">
+              Orientación y apoyo a familias de toda España.
+            </p>
+          </div>
+        </div>
+
+        <span className="flex justify-center items-center min-h-[52px]
+          bg-green-700 group-hover:bg-green-800 text-white px-6 py-3
+          rounded-xl font-bold transition mt-auto">
+          Descubrir terapia ocupacional →
+        </span>
+      </div>
+    </Link>
+
+  </div>
+</section>
+
 
       {/* VENTAJAS */}
 
