@@ -332,12 +332,8 @@ export default function Equipo() {
 
         <div className="mx-auto max-w-3xl">
 
-          <h2 className="text-3xl font-extrabold leading-tight text-white md:text-4xl">
-            En Mente Abierta creemos en tu potencial.
-          </h2>
-
           <p className="mt-6 text-lg leading-relaxed text-white md:text-xl">
-            Educación, terapia ocupacional y atención personalizada
+            En Mente Abierta creemos en tu potencial.. Educación, terapia ocupacional y atención personalizada
             para ayudarte a avanzar y alcanzar tus objetivos.
           </p>
 
