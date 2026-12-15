@@ -11,6 +11,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/terapiaocupacional",
     "/academia",
     "/clases",
+    "/clases/alumnos-nee",
+    "/clases/primaria-eso",
     "/clases/bachillerato",
     "/clases/bachillerato/quimicabach",
     "/clases/bachillerato/matematicasbach",
@@ -29,6 +31,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/cursos",
     "/cursosterapia",
     "/colaboraciones",
+    "/sobrenosotros",
   ];
 
   return pages.map((page) => ({
