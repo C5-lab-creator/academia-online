@@ -64,12 +64,12 @@ const ventajas = [
   },
   {
     icon: "🧪",
-    title: "Especialización en Ciencias",
+    title: "Especialización en química, física y matemáticas",
     text: "Experiencia en Química, Física y Matemáticas.",
   },
   {
     icon: "🎓",
-    title: "Preparación PAU",
+    title: "Preparación selectividad PAU",
     text: "Trabajo orientado a los contenidos y ejercicios de Selectividad.",
   },
   {
