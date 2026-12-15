@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://www.academia-menteabierta.com"),
+  metadataBase: new URL("https://academia-menteabierta.com"),
 
   title: {
     default: "Academia Mente Abierta | Academia y Terapia Ocupacional",
@@ -66,7 +66,7 @@ export const metadata: Metadata = {
     title: "Academia Mente Abierta",
     description:
       "Academia online especializada en química, matemáticas y preparación para Selectividad. Terapia ocupacional para rehabilitación física, estimulación cognitiva, demencias y trastorno del espectro autista.",
-    url: "https://www.academia-menteabierta.com",
+    url: "https://academia-menteabierta.com",
     siteName: "Academia Mente Abierta",
     locale: "es_ES",
     type: "website",

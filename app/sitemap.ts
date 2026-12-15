@@ -36,6 +36,18 @@ export default function sitemap() {
       changeFrequency: "weekly",
       priority: 0.9,
     },
+        {
+      url: "https://academia-menteabierta.com/clases/bachillerato",
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+        {
+      url: "https://academia-menteabierta.com/clases/universidad",
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
     {
       url: "https://academia-menteabierta.com/sesiones",
       lastModified: new Date(),

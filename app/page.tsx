@@ -11,24 +11,31 @@ import ScrollReveal from "./components/ScrollReveal";
 
 export const metadata = {
   title:
-    "Academia Mente Abierta | Terapia Ocupacional en Málaga y Granada",
+    "Mente Abierta | Academia Online y Terapia Ocupacional",
 
   description:
-    "Terapia ocupacional presencial en Málaga y Granada, a domicilio y en centros colaboradores. Asesoramiento y apoyo online a familias de toda España. Academia y preparación PAU.",
+    "Mente Abierta ofrece clases particulares de Química y Matemáticas, preparación PAU y apoyo académico, además de Terapia Ocupacional para infancia, adultos y mayores en Málaga y Granada.",
 
   alternates: {
-    canonical: "https://academia-menteabierta.com/",
+    canonical: "https://www.academia-menteabierta.com/",
   },
 
   openGraph: {
-    title:
-      "Academia Mente Abierta | Terapia Ocupacional en Málaga y Granada",
+    title: "Mente Abierta | Academia y Terapia Ocupacional",
     description:
-      "Terapia ocupacional presencial en Málaga y Granada. Atención a domicilio y en centros colaboradores. Asesoramiento online a familias de toda España.",
+      "Formación académica personalizada y Terapia Ocupacional especializada. Atención online, presencial y a domicilio según el servicio.",
     url: "https://academia-menteabierta.com/",
     siteName: "Academia Mente Abierta",
     locale: "es_ES",
     type: "website",
+    images: [
+      {
+        url: "/logo.png",
+        width: 1200,
+        height: 630,
+        alt: "Academia Mente Abierta",
+      },
+    ],
   },
 };
 
@@ -105,12 +112,12 @@ export default function Home() {
 
               </div>
 
-              <h1
-                className="mt-4 w-full text-center font-extrabold text-blue-900 leading-tight"
-                style={{ fontSize: "clamp(1.35rem, 6vw, 1.7rem)" }}
-              >
-                ACADEMIA MENTE ABIERTA
-              </h1>
+<h1 className="text-center font-extrabold text-blue-900 leading-tight">
+  Academia Mente Abierta
+  <span className="block mt-2 text-xl sm:text-2xl">
+    Academia online y Terapia Ocupacional
+  </span>
+</h1>
 
             </div>
 
