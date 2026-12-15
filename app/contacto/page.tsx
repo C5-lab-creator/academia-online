@@ -46,7 +46,7 @@ export default function Contacto() {
             Si necesitas información sobre nuestras clases particulares,
             apoyo educativo, cursos o servicios de terapia ocupacional,
             estaremos encantados de atenderte.
-            Trabajamos en Málaga, Nerja y Vélez-Málaga y también
+            Trabajamos en Granada, Málaga, Nerja y Vélez-Málaga y también
             ofrecemos atención online.
           </p>
 
@@ -220,7 +220,7 @@ export default function Contacto() {
           <p className="mx-auto mb-7 max-w-3xl text-lg leading-8 text-blue-50">
             Ofrecemos clases particulares, apoyo educativo,
             formación académica y terapia ocupacional.
-            Atención presencial en Málaga, Nerja y Vélez-Málaga
+            Atención presencial en Granada, Málaga, Nerja y Vélez-Málaga
             y asesoramiento online.
           </p>
 
