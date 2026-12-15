@@ -16,7 +16,7 @@ export const metadata = {
     "terapia ocupacional para mayores",
     "neurorehabilitación",
     "desarrollo infantil",
-    "envejecimiento",
+    "estimulación cognitiva en demencias",
     "asesoramiento a familias",
   ],
   };
