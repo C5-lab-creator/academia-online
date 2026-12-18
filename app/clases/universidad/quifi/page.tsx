@@ -8,6 +8,11 @@ export const metadata = {
     "Clases de Química Física para Universidad y UNED | Mente Abierta",
   description:
     "Clases particulares de Química Física para universidad y UNED. Refuerzo de termodinámica, cinética química, equilibrio, electroquímica y mecánica cuántica. Clases online y atención presencial en Málaga, Nerja y Vélez-Málaga.",
+keywords: [
+    "clases particulares universidad Málaga",
+    "clases quimica física online",
+    "clases particulares quimica física online",
+    "clases particulares química fisica",
 };
 
 export default function Universidad() {
