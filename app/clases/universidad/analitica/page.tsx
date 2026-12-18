@@ -7,6 +7,10 @@ export const metadata = {
   title: "Clases Particulares de Química Analítica Universitaria | Mente Abierta",
   description:
     "Clases particulares de Química Analítica para estudiantes universitarios de Química, Farmacia y otras carreras científicas. Refuerza volumetrías, análisis químico, equilibrio, cálculos analíticos e instrumental. Clases online y presenciales en Málaga, Nerja y Vélez-Málaga.",
+keywords: [
+    "clases particulares universidad Málaga",
+    "clases quimica analítica online",
+    "profesor particular química universidad",
 };
 
 export default function Universidad() {
