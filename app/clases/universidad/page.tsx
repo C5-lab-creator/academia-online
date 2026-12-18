@@ -8,6 +8,8 @@ export const metadata = {
     "Clases particulares de Química para estudiantes universitarios. Química General, Orgánica, Inorgánica, Analítica y más. Apoyo personalizado online y presencial en Málaga, Nerja y Vélez-Málaga.",
     keywords: [
     "clases particulares universidad Málaga",
+    "profesor química uned",
+    "profesor química universidad",
     "clases quimica orgánica online",
     "clases quimica física online",
     "clases bioquímica",
