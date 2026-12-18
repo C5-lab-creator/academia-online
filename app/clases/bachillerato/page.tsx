@@ -19,7 +19,8 @@ export const metadata = {
     "clases particulares matematicas",
     "preparacion PAU Málaga",
     "preparacion selectividad Málaga",
-    "academia mente abierta",
+    "profesor química bachillerato",
+    "preparación química selectividad",
   ],
     openGraph: {
     title: "Clases de Bachillerato y preparación de la PAU | Mente Abierta",
