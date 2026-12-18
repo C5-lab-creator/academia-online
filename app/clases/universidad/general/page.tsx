@@ -3,22 +3,31 @@ import Link from "next/link";
 import Image from "next/image";
 import ContactForm from "./contact";
 
+
 export const metadata = {
   title:
     "Clases de Química General Universitaria en Málaga y Online | Mente Abierta",
   description:
-    "Clases particulares de Química General para universitarios. Refuerzo de formulación, estequiometría, enlaces químicos, disoluciones y equilibrio químico. Clases online y presenciales en Málaga, Nerja y Vélez-Málaga.",
+    "Clases particulares de Química General para estudiantes universitarios. Refuerzo de formulación, estequiometría, estructura atómica, enlaces químicos, disoluciones y equilibrio químico. Clases online en toda España y presenciales en Málaga.",
   keywords: [
-    "clases química general universidad",
-    "profesor química universitaria",
+    "clases particulares de química general",
+    "clases de química general universitaria",
+    "profesor particular de química universitaria",
+    "química general universidad online",
+    "clases de química general online",
+    "preparación exámenes química universidad",
+    "problemas de química general resueltos",
+    "formulación química universitaria",
+    "estequiometría universidad",
+    "estructura atómica y enlaces químicos",
+    "equilibrio químico universitario",
     "clases particulares química Málaga",
     "clases química Nerja",
     "clases química Vélez-Málaga",
-    "química general online",
-    "preparación exámenes química universidad",
     "clases química UNED",
   ],
 };
+
 
 const temas = [
   {
