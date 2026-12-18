@@ -8,10 +8,18 @@ export const metadata = {
   description:
     "Clases particulares de Química Analítica para estudiantes universitarios de Química, Farmacia y otras carreras científicas. Refuerza volumetrías, análisis químico, equilibrio, cálculos analíticos e instrumental. Clases online y presenciales en Málaga, Nerja y Vélez-Málaga.",
 keywords: [
-    "clases particulares universidad Málaga",
-    "clases quimica analítica online",
-    "profesor particular química universidad",
-};
+  "clases particulares de química analítica",
+  "clases de química analítica universitaria",
+  "química analítica universidad online",
+  "profesor particular de química analítica",
+  "clases química analítica online",
+  "preparación exámenes química analítica",
+  "problemas de química analítica resueltos",
+  "equilibrios químicos y volumetrías",
+  "análisis instrumental universidad",
+  "clases particulares de química universidad Málaga",
+  "profesor de química universitaria online",
+];
 
 export default function Universidad() {
   return (
