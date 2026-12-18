@@ -8,6 +8,11 @@ export const metadata = {
     "Clases de Química Orgánica Universitaria Online | Mente Abierta",
   description:
     "Clases particulares de Química Orgánica I, II y III para universidad y UNED. Mecanismos de reacción, estereoquímica, formulación y síntesis orgánica. Clases online y atención presencial en Málaga, Nerja y Vélez-Málaga.",
+keywords: [
+    "clases particulares química Málaga",
+    "clases química orgánica Vélez-Málaga",
+    "clases quimica orgánica online",
+    "clases particulares química orgánica",
 };
 
 const servicios = [
