@@ -13,6 +13,7 @@ keywords: [
     "clases química orgánica Vélez-Málaga",
     "clases quimica orgánica online",
     "clases particulares química orgánica",
+    "clases química uned",
 };
 
 const servicios = [
