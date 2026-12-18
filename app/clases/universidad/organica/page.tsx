@@ -14,6 +14,11 @@ keywords: [
     "clases quimica orgánica online",
     "clases particulares química orgánica",
     "clases química uned",
+    "preparación exámenes química orgánica",
+    "mecanismos de reacción química orgánica",
+    "estereoquímica universitaria",
+    "síntesis orgánica universitaria",
+    "formulación orgánica",
 };
 
 const servicios = [
