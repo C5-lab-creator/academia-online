@@ -8,7 +8,13 @@ export const metadata = {
     "Clases Particulares de Química Farmacéutica para Universidad | Mente Abierta",
   description:
     "Clases particulares de Química Farmacéutica para universitarios. Aprende química medicinal, estructura y actividad de los fármacos, propiedades fisicoquímicas y diseño de medicamentos con apoyo personalizado y preparación de exámenes online.",
-  openGraph: {
+  keywords: [
+    "clases particulares universidad Málaga",
+    "clases quimica farmacéutica online",
+    "clases quimica online",
+    "clases particulares química farmacéutica",
+    "química grado en farmacia",
+openGraph: {
     title: "Clases de Química Farmacéutica | Mente Abierta",
     description:
       "Apoyo universitario en Química Farmacéutica. Clases online personalizadas, resolución de ejercicios y preparación de exámenes.",
