@@ -17,7 +17,7 @@ export const metadata = {
     "terapia ocupacional Axarquía",
     "terapia ocupacional Nerja",
     "terapia ocupacional Vélez-Málaga",
-    "terapia ocupacional Torrox"
+    "terapia ocupacional Torrox",
     "terapia ocupacional a domicilio Málaga",
     "terapia ocupacional Alzheimer",
     "terapia ocupacional demencias",
