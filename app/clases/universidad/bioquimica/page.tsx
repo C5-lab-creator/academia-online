@@ -519,7 +519,7 @@ export default function Universidad() {
         <div className="bg-white rounded-3xl border border-slate-100 shadow-md p-8 md:p-10">
 
           <h2 className="text-2xl md:text-3xl font-bold text-[#173c58] mb-5">
-            Clases de Bioquímica en Málaga y modalidad online
+            Clases de Bioquímica en presenciales en Málaga y modalidad online en toda España
           </h2>
 
           <p className="text-slate-600 leading-8">

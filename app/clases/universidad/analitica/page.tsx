@@ -361,6 +361,29 @@ export default function Universidad() {
 
         </div>
 
+      {/* UBICACIÓN Y SEO LOCAL */}
+
+      <section className="mx-auto max-w-6xl px-6 py-20">
+
+        <div className="rounded-3xl border border-slate-100 bg-white p-8 shadow-sm md:p-10">
+
+          <h2 className="text-2xl font-extrabold text-[#173c58] md:text-3xl">
+            Clases de Química Analítica. Online toda España y presencial en Málaga
+          </h2>
+
+          <p className="mt-5 leading-8 text-slate-600">
+            En Mente Abierta ofrecemos apoyo académico en Química Analítica
+            mediante clases online y opciones de atención presencial
+            disponibles en Málaga, Nerja y Vélez-Málaga. Consulta las
+            modalidades y disponibilidad para encontrar la opción que
+            mejor se adapte a tus necesidades.
+          </p>
+
+        </div>
+
+      </section>
+
+
         {/* CONTACTO */}
 
         <div className="bg-white rounded-3xl shadow-xl p-10">

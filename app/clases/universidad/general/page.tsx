@@ -403,7 +403,7 @@ export default function Universidad() {
 
       <section className="max-w-5xl mx-auto px-6 pb-16">
         <h2 className="text-3xl font-bold text-blue-900 mb-6">
-          Clases de Química General en Málaga y la Axarquía
+          Clases de Química General presenciales en Málaga y online en toda España
         </h2>
 
         <p className="text-gray-700 leading-8 mb-5">

@@ -670,7 +670,7 @@ export default function Universidad() {
         <div className="bg-white rounded-3xl border border-slate-100 shadow-md p-8 md:p-10">
 
           <h2 className="text-2xl md:text-3xl font-bold text-[#173c58] mb-5">
-            Clases de Química Física en Málaga y modalidad online
+            Clases de Química Física presenciales en Málaga y online en toda España
           </h2>
 
           <p className="text-slate-600 leading-8">

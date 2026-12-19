@@ -493,7 +493,7 @@ export default function Universidad() {
         <section className="max-w-5xl mx-auto mb-14">
 
           <h2 className="text-3xl font-bold text-blue-900 mb-6">
-            Clases de Química Inorgánica en Málaga y online
+            Clases de Química Inorgánica presenciales en Málaga y online en toda España
           </h2>
 
           <p className="text-gray-700 leading-8 mb-5">
