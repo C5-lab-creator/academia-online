@@ -843,6 +843,21 @@ export default function FormacionProfesional() {
 
         </section>
 
+
+<p className="mt-8 text-gray-600 leading-7">
+  ¿Estudias un grado universitario y necesitas ayuda con
+  Química? Descubre nuestras{" "}
+  <Link
+    href="/clases/universidad"
+    className="font-semibold text-blue-800 underline hover:text-blue-600"
+  >
+    clases particulares de Química para Universidad
+  </Link>,
+  con modalidad online y presencial en Málaga, Nerja y
+  Vélez-Málaga.
+</p>
+
+
         {/* SEO LOCAL */}
 
         <section className="mb-12 rounded-3xl bg-white p-8 shadow-xl md:p-10">
