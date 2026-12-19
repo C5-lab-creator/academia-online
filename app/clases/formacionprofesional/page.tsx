@@ -5,7 +5,7 @@ import Image from "next/image";
 import ContactForm from "./contact";
 
 const SITE_URL = "https://academia-menteabierta.com";
-const PAGE_URL = `${SITE_URL}/formacion-profesional`;
+const PAGE_URL = `${SITE_URL}/formacionprofesional`;
 
 
 
