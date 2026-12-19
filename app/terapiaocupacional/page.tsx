@@ -22,6 +22,8 @@ export const metadata: Metadata = {
     "neurorehabilitación",
     "estimulación cognitiva en demencias",
     "asesoramiento online terapia ocupacional",
+    "asesoramiento selectividad alimentaria autismo",
+    "asesoramiento neurodesarrollo infantil",
     "asesoramiento a familias online",
   ],
 };
@@ -168,7 +170,7 @@ export default function TerapiaOcupacional() {
 
             <div className="text-center mt-4">
               <Link
-                href="/asesoramientoonline"
+                href="/asesoramientofamilias"
                 className="inline-flex items-center justify-center text-blue-800 font-bold hover:text-blue-950 underline underline-offset-4"
               >
                 Descubre nuestro asesoramiento online →
