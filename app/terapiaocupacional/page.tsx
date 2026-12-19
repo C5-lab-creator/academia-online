@@ -287,7 +287,7 @@ export default function TerapiaOcupacional() {
                 <ul className={listClass}>
                   <li>✔ Neurodesarrollo infantil</li>
                   <li>✔ Trastorno del Espectro Autista (TEA)</li>
-                  <li>✔ Trastorno por Déficit de Atención (TDAH)</li>
+                  <li>✔ Trastorno por Déficit de Atención e Hiperactividad (TDAH)</li>
                   <li>✔ Integración y procesamiento sensorial</li>
                   <li>✔ Autonomía y actividades cotidianas</li>
                   <li>✔ Rutinas y participación familiar</li>
