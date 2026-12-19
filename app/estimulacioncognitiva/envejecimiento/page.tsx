@@ -28,6 +28,7 @@ export const metadata = {
     "intervención geriátrica terapia ocupacional",
     "atención domiciliaria personas mayores",
     "apoyo a familiares de personas con demencia",
+    "asesoramiento a familiares de personas con demencia",
     "envejecimiento activo y saludable",
   ],
 
