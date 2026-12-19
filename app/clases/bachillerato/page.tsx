@@ -1,33 +1,41 @@
 
 import Link from "next/link";
 
+
 export const metadata = {
   title:
-    "Clases de Bachillerato y Preparación PAU | Málaga, Nerja y Vélez-Málaga",
+    "Clases de Bachillerato y Preparación PAU | Málaga y Online",
   description:
-    "Clases particulares de Bachillerato y preparación de la PAU en Química, Física y Matemáticas. Apoyo personalizado online y presencial en Málaga, Nerja y Vélez-Málaga.",
-    keywords: [
+    "Clases particulares de Bachillerato y preparación de la PAU en Química, Física y Matemáticas. Refuerzo de contenidos, resolución de ejercicios y simulacros de examen. Clases online en toda España y presenciales en Málaga, Nerja y Vélez-Málaga.",
+  keywords: [
     "clases particulares bachillerato Málaga",
     "clases particulares selectividad Málaga",
-    "clases particulares online",
-    "curso online de matemáticas para EBAU",
+    "preparación PAU Málaga",
+    "preparación selectividad Málaga",
     "clases selectividad online",
-    "preparación selectividad alto rendimiento",
-    "preparación de matemáticas EBAU online",
-    "clases particulares química",
-    "clases particulares fisica",
-    "clases particulares matematicas",
-    "preparacion PAU Málaga",
-    "preparacion selectividad Málaga",
-    "academia mente abierta",
+    "preparación PAU online",
+    "clases particulares bachillerato online",
+    "profesor particular bachillerato",
+    "clases química bachillerato",
+    "clases física bachillerato",
+    "clases matemáticas bachillerato",
+    "preparación química PAU",
+    "preparación física PAU",
+    "preparación matemáticas PAU",
+    "matemáticas EBAU online",
+    "preparación exámenes acceso universidad",
+    "clases particulares Nerja",
+    "clases particulares Vélez-Málaga",
   ],
-    openGraph: {
+  openGraph: {
     title: "Clases de Bachillerato y preparación de la PAU | Mente Abierta",
     description:
-      "Refuerzo de Química, Física y Matemáticas para Bachillerato y Selectividad. Clases online y presenciales.",
+      "Refuerzo de Química, Física y Matemáticas para Bachillerato y preparación de la PAU. Clases online y presenciales en Málaga.",
     type: "website",
+    locale: "es_ES",
   },
 };
+
 
 const asignaturas = [
   {

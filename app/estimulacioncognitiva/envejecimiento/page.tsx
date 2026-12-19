@@ -3,19 +3,61 @@ import Link from "next/link";
 import Image from "next/image";
 import ContactForm from "./contactForm";
 
+
 export const metadata = {
   title:
-    "Terapia Ocupacional para Mayores en Málaga | Alzheimer y Demencias",
+    "Terapia Ocupacional para Mayores en Málaga y Axarquía | Mente Abierta",
+
   description:
-    "Terapia ocupacional para personas mayores en Málaga y Axarquía. Estimulación cognitiva, autonomía y apoyo familiar ante Alzheimer, demencias y deterioro cognitivo. Atención presencial y a domicilio.",
+    "Terapia ocupacional para personas mayores en Nerja y Axarquía. Intervención en Alzheimer, demencias y deterioro cognitivo, estimulación cognitiva, autonomía personal y actividades de la vida diaria. Atención presencial y a domicilio.",
+
+  keywords: [
+    "terapia ocupacional para mayores Málaga",
+    "terapeuta ocupacional personas mayores",
+    "terapia ocupacional Axarquía",
+    "terapia ocupacional Nerja",
+    "terapia ocupacional Vélez-Málaga",
+    "terapia ocupacional Torrox"
+    "terapia ocupacional a domicilio Málaga",
+    "terapia ocupacional Alzheimer",
+    "terapia ocupacional demencias",
+    "terapia ocupacional deterioro cognitivo",
+    "autonomía personal personas mayores",
+    "estimulación cognitiva personas mayores",
+    "actividades de la vida diaria mayores",
+    "intervención geriátrica terapia ocupacional",
+    "atención domiciliaria personas mayores",
+    "apoyo a familiares de personas con demencia",
+    "asesoramiento a familiares de personas con demencia",
+    "envejecimiento activo y saludable",
+  ],
+
+  alternates: {
+    canonical:
+      "https://academia-menteabierta.com/estimulacioncognitiva/envejecimiento",
+  },
+
   openGraph: {
     title:
-      "Terapia Ocupacional para Mayores en Málaga | Mente Abierta",
+      "Terapia Ocupacional para Mayores | Mente Abierta",
     description:
-      "Atención en terapia ocupacional, estimulación cognitiva y autonomía para personas mayores. Servicio presencial y a domicilio en Málaga y Axarquía.",
+      "Atención en terapia ocupacional para personas mayores. Alzheimer, demencias, deterioro cognitivo, estimulación cognitiva y autonomía personal en Nerja y Axarquía.",
+    url:
+      "https://academia-menteabierta.com/estimulacioncognitiva/envejecimiento",
+    siteName: "Academia Mente Abierta",
+    locale: "es_ES",
     type: "website",
   },
+
+  twitter: {
+    card: "summary_large_image",
+    title:
+      "Terapia Ocupacional para Mayores | Mente Abierta",
+    description:
+      "Terapia ocupacional, autonomía y estimulación cognitiva para mayores en Málaga y Axarquía.",
+  },
 };
+
 
 export default function Envejecimiento() {
   const faqs = [

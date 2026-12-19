@@ -3,12 +3,32 @@ import Link from "next/link";
 import Image from "next/image";
 import ContactForm from "./contactForm";
 
+
 export const metadata = {
   title:
     "Clases de Química Física para Universidad y UNED | Mente Abierta",
   description:
-    "Clases particulares de Química Física para universidad y UNED. Refuerzo de termodinámica, cinética química, equilibrio, electroquímica y mecánica cuántica. Clases online y atención presencial en Málaga, Nerja y Vélez-Málaga.",
+    "Clases particulares de Química Física para universidad y UNED. Refuerzo de termodinámica, cinética química, equilibrio químico, electroquímica y mecánica cuántica. Clases online en toda España y presenciales en Málaga.",
+  keywords: [
+    "clases particulares de química física",
+    "clases de química física universitaria",
+    "química física universidad online",
+    "profesor particular de química física",
+    "clases particulares química física online",
+    "clases de química física UNED",
+    "preparación exámenes química física",
+    "problemas de química física resueltos",
+    "termodinámica química universitaria",
+    "cinética química universitaria",
+    "equilibrio químico universidad",
+    "electroquímica universitaria",
+    "mecánica cuántica química",
+    "clases química física Málaga",
+    "clases química física Nerja",
+    "clases química física Vélez-Málaga",
+  ],
 };
+
 
 export default function Universidad() {
   return (

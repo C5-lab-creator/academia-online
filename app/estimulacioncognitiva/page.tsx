@@ -1,10 +1,58 @@
 import Link from "next/link";
 import Image from "next/image";
+
 export const metadata = {
-  title: "Estimulación Cognitiva y Demencias | Mente Abierta",
+  title:
+    "Estimulación Cognitiva en Málaga y Axarquía | Alzheimer y Demencias",
+
   description:
-    "Estimulación cognitiva adaptada a personas con deterioro cognitivo y demencias para mantener y potenciar sus capacidades, favorecer la autonomía y apoyar el desempeño en la vida diaria.",
+    "Programas de estimulación cognitiva para personas mayores con deterioro cognitivo, Alzheimer y otras demencias. Trabajamos memoria, atención, lenguaje y autonomía mediante actividades personalizadas en Granada y Málaga, Nerja y Axarquía.",
+
+  keywords: [
+    "estimulación cognitiva Málaga",
+    "estimulación cognitiva Axarquía",
+    "estimulación cognitiva Nerja",
+    "estimulación cognitiva para mayores",
+    "terapia ocupacional demencias",
+    "estimulación cognitiva Alzheimer",
+    "actividades para personas con demencia",
+    "ejercicios de memoria para mayores",
+    "talleres de memoria para mayores",
+    "deterioro cognitivo en personas mayores",
+    "intervención cognitiva Alzheimer",
+    "estimulación de memoria y atención",
+    "programas de envejecimiento activo",
+    "autonomía personal personas mayores",
+    "estimulación cognitiva centros de día",
+    "prevención de la soledad no deseada",
+  ],
+
+  alternates: {
+    canonical:
+      "https://academia-menteabierta.com/estimulacioncognitiva",
+  },
+
+  openGraph: {
+    title:
+      "Estimulación Cognitiva para Mayores | Mente Abierta",
+    description:
+      "Estimulación cognitiva adaptada a personas mayores con deterioro cognitivo, Alzheimer y demencias. Memoria, atención, autonomía y bienestar en Málaga y Axarquía.",
+    url:
+      "https://academia-menteabierta.com/estimulacioncognitiva",
+    siteName: "Academia Mente Abierta",
+    locale: "es_ES",
+    type: "website",
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title:
+      "Estimulación Cognitiva y Demencias | Mente Abierta",
+    description:
+      "Programas personalizados de memoria, atención y autonomía para personas mayores en Nerja y Axarquía.",
+  },
 };
+
 export default function EstimulacionCognitiva() {
   return (
     <main className="max-w-7xl mx-auto px-6 py-8">

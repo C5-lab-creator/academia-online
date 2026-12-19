@@ -3,19 +3,59 @@ import Link from "next/link";
 import Image from "next/image";
 import ContactForm from "./contactForm";
 
+
 export const metadata = {
   title:
-    "Terapia Ocupacional Infantil en Málaga | TEA y TDAH – Mente Abierta",
+    "Terapia Ocupacional Infantil en Málaga y Axarquía | TEA y TDAH",
+
   description:
-    "Terapia ocupacional infantil en Málaga y Axarquía. Intervención para niños y adolescentes con TEA, TDAH y dificultades del neurodesarrollo. Autonomía y apoyo familiar.",
+    "Terapia ocupacional infantil y adolescente en Málaga y Axarquía. Atención especializada en TEA, TDAH, integración sensorial, autonomía y dificultades del neurodesarrollo. Atención presencial y online.",
+
+  keywords: [
+    "terapia ocupacional infantil Málaga",
+    "terapeuta ocupacional infantil Málaga",
+    "terapia ocupacional Axarquía",
+    "terapia ocupacional Vélez-Málaga",
+    "terapia ocupacional Torrox",
+    "terapia ocupacional Nerja",
+    "terapia ocupacional TEA",
+    "terapia ocupacional TDAH",
+    "terapia ocupacional autismo infantil",
+    "integración sensorial niños Málaga",
+    "dificultades del neurodesarrollo infantil",
+    "estimulación y desarrollo infantil",
+    "autonomía personal niños",
+    "terapia ocupacional adolescentes",
+    "intervención infantil neurodesarrollo",
+    "apoyo a familias TEA y TDAH",
+  ],
+
+  alternates: {
+    canonical:
+      "https://academia-menteabierta.com/estimulacioncognitiva/neurodesarrollo",
+  },
+
   openGraph: {
     title:
-      "Terapia Ocupacional Infantil en Málaga | Mente Abierta",
+      "Terapia Ocupacional Infantil en Málaga y Axarquía | Mente Abierta",
     description:
-      "Atención en terapia ocupacional infantil y adolescente. Intervención personalizada en neurodesarrollo, TEA, TDAH y autonomía.",
+      "Intervención en terapia ocupacional para niños y adolescentes con TEA, TDAH y dificultades del neurodesarrollo. Integración sensorial, autonomía y acompañamiento familiar.",
+    url:
+      "https://academia-menteabierta.com/estimulacioncognitiva/neurodesarrollo",
+    siteName: "Academia Mente Abierta",
+    locale: "es_ES",
     type: "website",
   },
+
+  twitter: {
+    card: "summary_large_image",
+    title:
+      "Terapia Ocupacional Infantil | Mente Abierta",
+    description:
+      "Terapia ocupacional infantil en Málaga y Axarquía. TEA, TDAH, integración sensorial y autonomía.",
+  },
 };
+
 
 const faqs = [
   {

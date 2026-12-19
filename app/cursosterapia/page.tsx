@@ -7,11 +7,60 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 export const fetchCache = "force-no-store";
 
+
 export const metadata = {
-  title: "Cursos de Terapia Ocupacional | Mente Abierta",
+  title:
+    "Formación para Empresas en Terapia Ocupacional | Cursos Mente Abierta",
+
   description:
-    "Cursos online de Terapia Ocupacional sobre demencias, neurodesarrollo, necesidades educativas y rehabilitación, dirigidos a familias y profesionales.",
+    "Formación especializada para empresas, residencias, centros de día y entidades sociosanitarias. Cursos de Terapia Ocupacional sobre demencias, Alzheimer, neurodesarrollo, integración sensorial y autonomía personal. Formación online y presencial.",
+
+  keywords: [
+    "formación para empresas terapia ocupacional",
+    "cursos para empresas sociosanitarias",
+    "formación para residencias de mayores",
+    "formación para centros de día",
+    "formación para familiares niños con autismo",
+    "formación y asesoramiento selectividad alimentaria",
+    "cursos para profesionales sociosanitarios",
+    "formación especializada en demencias",
+    "formación Alzheimer para profesionales",
+    "cursos de neurodesarrollo para profesionales",
+    "formación en integración sensorial",
+    "cursos de terapia ocupacional para profesionales",
+    "formación para cuidadores profesionales",
+    "formación continua sector sociosanitario",
+    "formación bonificada FUNDAE",
+    "cursos de formación para entidades sociales",
+    "formación presencial y online para empresas",
+  ],
+
+  alternates: {
+    canonical:
+      "https://academia-menteabierta.com/cursosterapia",
+  },
+
+  openGraph: {
+    title:
+      "Formación Especializada para Empresas | Mente Abierta",
+    description:
+      "Diseñamos formación especializada para empresas, residencias, centros de día y entidades sociales. Terapia ocupacional, demencias, neurodesarrollo y atención a personas dependientes.",
+    url:
+      "https://academia-menteabierta.com/cursosterapia",
+    siteName: "Academia Mente Abierta",
+    locale: "es_ES",
+    type: "website",
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title:
+      "Formación para Empresas | Academia Mente Abierta",
+    description:
+      "Cursos especializados para empresas y entidades sociosanitarias. Formación en Terapia Ocupacional, demencias y neurodesarrollo.",
+  },
 };
+
 
 type Curso = {
   id: string;
@@ -91,7 +140,7 @@ export default async function CursosTerapia() {
     <main className="max-w-7xl mx-auto px-6 py-8">
 
       <h1 className="text-4xl font-bold text-center text-blue-900 mb-4">
-        Cursos de Terapia Ocupacional
+        Formación especializada para empresas y profesionales sociosanitarios
       </h1>
 
       <p className="text-center text-gray-700 text-lg max-w-3xl mx-auto mb-10">

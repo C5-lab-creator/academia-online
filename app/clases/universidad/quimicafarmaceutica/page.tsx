@@ -3,11 +3,26 @@ import Link from "next/link";
 import Image from "next/image";
 import ContactForm from "./contactForm";
 
+
 export const metadata = {
   title:
     "Clases Particulares de Química Farmacéutica para Universidad | Mente Abierta",
   description:
-    "Clases particulares de Química Farmacéutica para universitarios. Aprende química medicinal, estructura y actividad de los fármacos, propiedades fisicoquímicas y diseño de medicamentos con apoyo personalizado y preparación de exámenes online.",
+    "Clases particulares de Química Farmacéutica para estudiantes universitarios del Grado en Farmacia. Química medicinal, relación estructura-actividad, propiedades fisicoquímicas, diseño de fármacos y preparación de exámenes. Clases online y prrsenciales en Málaga, Vélez-Málaga y Nerja.",
+  keywords: [
+    "clases particulares de química farmacéutica",
+    "clases de química farmacéutica universitaria",
+    "química farmacéutica online",
+    "profesor particular de química farmacéutica",
+    "clases química farmacéutica grado en farmacia",
+    "apoyo universitario química farmacéutica",
+    "preparación exámenes química farmacéutica",
+    "química medicinal universidad",
+    "relación estructura actividad fármacos",
+    "diseño y desarrollo de medicamentos",
+    "propiedades fisicoquímicas de fármacos",
+    "clases particulares de química universidad Málaga",
+  ],
   openGraph: {
     title: "Clases de Química Farmacéutica | Mente Abierta",
     description:
@@ -16,6 +31,7 @@ export const metadata = {
     locale: "es_ES",
   },
 };
+
 
 export default function Universidad() {
   return (

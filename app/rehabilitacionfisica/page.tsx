@@ -2,18 +2,58 @@
 import Link from "next/link";
 import Image from "next/image";
 
+
 export const metadata = {
   title:
-    "Rehabilitación Física y Autonomía Funcional | Mente Abierta",
+    "Rehabilitación Física en Málaga y Axarquía | Terapia Ocupacional",
+
   description:
-    "Programas de rehabilitación física, terapia ocupacional y autonomía funcional. Trabajamos movilidad, equilibrio, coordinación y bienestar mediante atención personalizada presencial y online.",
+    "Rehabilitación física y terapia ocupacional en Nerja y Axarquía. Trabajamos movilidad, equilibrio, coordinación, recuperación funcional y autonomía personal mediante programas individualizados.",
+
+  keywords: [
+    "rehabilitación física Málaga",
+    "rehabilitación física Axarquía",
+    "rehabilitación física Nerja",
+    "terapia ocupacional adultos Málaga",
+    "terapeuta ocupacional Málaga",
+    "recuperación funcional",
+    "rehabilitación neurológica",
+    "rehabilitación física adultos",
+    "mejorar movilidad y equilibrio",
+    "entrenamiento de autonomía personal",
+    "escuela de espalda Málaga",
+    "educación postural",
+    "ejercicio terapéutico",
+    "coordinación y movilidad funcional",
+    "terapia ocupacional adultos Axarquía",
+  ],
+
+  alternates: {
+    canonical:
+      "https://academia-menteabierta.com/rehabilitacionfisica",
+  },
+
   openGraph: {
-    title: "Rehabilitación Física y Autonomía Funcional | Mente Abierta",
+    title:
+      "Rehabilitación Física y Terapia Ocupacional | Mente Abierta",
     description:
-      "Conoce nuestros programas de rehabilitación física, intervención neurológica, escuela de espalda y promoción de la autonomía.",
+      "Programas personalizados de rehabilitación física, recuperación funcional, movilidad, equilibrio, educación postural y autonomía personal en Málaga y Axarquía.",
+    url:
+      "https://academia-menteabierta.com/rehabilitacionfisica",
+    siteName: "Academia Mente Abierta",
+    locale: "es_ES",
     type: "website",
   },
+
+  twitter: {
+    card: "summary_large_image",
+    title:
+      "Rehabilitación Física | Academia Mente Abierta",
+    description:
+      "Terapia ocupacional, recuperación funcional, movilidad, equilibrio y autonomía personal en Málaga y Axarquía.",
+  },
 };
+
 
 export default function RehabilitacionFisica() {
   return (
