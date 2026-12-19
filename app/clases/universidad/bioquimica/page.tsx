@@ -8,14 +8,14 @@ export const metadata = {
     "Clases de Bioquímica para Universidad y UNED | Mente Abierta",
   description:
     "Clases particulares de Bioquímica para universidad y UNED. Refuerzo de metabolismo, enzimas, proteínas, bioenergética, biología molecular y rutas metabólicas. Preparación de ejercicios y exámenes con atención personalizada.",
-keywords: [
+  keywords: [
     "clases particulares universidad Málaga",
-    "clases bioquímica online",
-    "clases particulares bioquímica",
-    "química grado en veterinaria",
-    "química grado en medicina",
+    "clases de bioquímica online",
+    "clases particulares de bioquímica",
+    "química para el grado en Veterinaria",
+    "química para el grado en Medicina",
+  ],
 };
-
 export default function Universidad() {
   return (
     <main className="min-h-screen bg-gradient-to-b from-[#f0f6fa] via-white to-[#f1f7ef]">
