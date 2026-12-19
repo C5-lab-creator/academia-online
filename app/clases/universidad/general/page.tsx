@@ -3,7 +3,6 @@ import Link from "next/link";
 import Image from "next/image";
 import ContactForm from "./contact";
 
-
 export const metadata = {
   title:
     "Clases de Química General Universitaria en Málaga y Online | Mente Abierta",
@@ -27,7 +26,6 @@ export const metadata = {
     "clases química UNED",
   ],
 };
-
 
 const temas = [
   {
@@ -68,6 +66,93 @@ const temas = [
   },
 ];
 
+const carreras = [
+  {
+    icon: "⚗️",
+    title: "Química",
+    description:
+      "Fundamentos químicos, estructura atómica, enlaces, equilibrio y reactividad de los elementos.",
+  },
+  {
+    icon: "⚙️",
+    title: "Ingeniería Química",
+    description:
+      "Bases químicas aplicadas a procesos industriales, cálculos y transformaciones de la materia.",
+  },
+  {
+    icon: "🧬",
+    title: "Biología",
+    description:
+      "Fundamentos químicos de los procesos biológicos y composición molecular de los seres vivos.",
+  },
+  {
+    icon: "🔬",
+    title: "Bioquímica",
+    description:
+      "Bases químicas de las biomoléculas, sus propiedades y las reacciones bioquímicas.",
+  },
+  {
+    icon: "🧫",
+    title: "Biotecnología",
+    description:
+      "Fundamentos químicos aplicados a procesos biotecnológicos y sistemas biológicos.",
+  },
+  {
+    icon: "💊",
+    title: "Farmacia",
+    description:
+      "Química aplicada a medicamentos, principios activos, disoluciones y propiedades de las sustancias.",
+  },
+  {
+    icon: "🩺",
+    title: "Medicina",
+    description:
+      "Fundamentos químicos relacionados con los procesos fisiológicos y la composición de los organismos.",
+  },
+  {
+    icon: "🐾",
+    title: "Veterinaria",
+    description:
+      "Bases químicas de los procesos biológicos y fisiológicos de los animales.",
+  },
+  {
+    icon: "🌱",
+    title: "Ciencias Ambientales",
+    description:
+      "Química del medio ambiente, contaminación, composición del agua y transformaciones químicas.",
+  },
+  {
+    icon: "⚛️",
+    title: "Física",
+    description:
+      "Fundamentos de estructura atómica, propiedades de la materia y principios fisicoquímicos.",
+  },
+  {
+    icon: "🥗",
+    title: "Ciencia y Tecnología de los Alimentos",
+    description:
+      "Composición química de los alimentos, reacciones, propiedades y transformaciones.",
+  },
+  {
+    icon: "🍎",
+    title: "Nutrición Humana y Dietética",
+    description:
+      "Bases químicas de los nutrientes, biomoléculas y composición de los alimentos.",
+  },
+  {
+    icon: "🏗️",
+    title: "Ingeniería de Materiales",
+    description:
+      "Fundamentos químicos de la composición, estructura y propiedades de los materiales.",
+  },
+  {
+    icon: "🌊",
+    title: "Ciencias del Mar",
+    description:
+      "Química del agua marina, composición, equilibrio y procesos químicos oceánicos.",
+  },
+];
+
 export default function Universidad() {
   return (
     <main className="min-h-screen bg-gradient-to-b from-blue-50 via-white to-green-50">
@@ -76,7 +161,6 @@ export default function Universidad() {
 
       <section className="px-6 pt-12 pb-16">
         <div className="max-w-7xl mx-auto bg-white rounded-3xl shadow-xl overflow-hidden">
-
           <div className="grid md:grid-cols-2 items-center gap-10 p-8 md:p-12">
 
             <div>
@@ -117,6 +201,7 @@ export default function Universidad() {
                 width={650}
                 height={480}
                 priority
+                sizes="(max-width: 768px) 100vw, 50vw"
                 className="rounded-2xl shadow-lg object-cover w-full"
               />
             </div>
@@ -128,7 +213,6 @@ export default function Universidad() {
       {/* INTRODUCCIÓN */}
 
       <section className="max-w-5xl mx-auto px-6 pb-14 text-center">
-
         <h2 className="text-3xl font-bold text-blue-900 mb-5">
           Aprende Química General con clases personalizadas
         </h2>
@@ -141,13 +225,63 @@ export default function Universidad() {
           hasta los problemas de mayor dificultad, adaptando las clases
           a tu temario universitario.
         </p>
+      </section>
 
+      {/* GRADOS UNIVERSITARIOS RELACIONADOS */}
+
+      <section className="max-w-7xl mx-auto px-6 pb-16">
+        <div className="bg-white rounded-3xl shadow-xl p-8 md:p-12 border border-blue-50">
+
+          <div className="text-center mb-10">
+            <span className="inline-block bg-green-50 text-green-800 font-semibold px-4 py-2 rounded-full text-sm mb-5">
+              Orientación académica
+            </span>
+
+            <h2 className="text-3xl font-bold text-blue-900 mb-5">
+              ¿En qué carreras universitarias se estudia Química General?
+            </h2>
+
+            <p className="text-gray-700 text-lg leading-8 max-w-3xl mx-auto">
+              La Química General es una asignatura básica en numerosos
+              grados universitarios de ciencias, ingeniería y ciencias
+              de la salud. Estos son algunos de los estudios en los que
+              puedes necesitar apoyo con esta materia.
+            </p>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {carreras.map((carrera) => (
+              <article
+                key={carrera.title}
+                className="rounded-3xl bg-[#f6f9f7] border border-[#edf2ee] p-6 transition duration-300 hover:-translate-y-1 hover:shadow-lg hover:bg-white"
+              >
+                <div className="text-3xl mb-4" aria-hidden="true">
+                  {carrera.icon}
+                </div>
+
+                <h3 className="text-lg font-bold text-blue-900 mb-3">
+                  {carrera.title}
+                </h3>
+
+                <p className="text-gray-600 text-sm leading-6">
+                  {carrera.description}
+                </p>
+              </article>
+            ))}
+          </div>
+
+          <p className="text-sm text-gray-500 text-center mt-8 leading-6">
+            También podemos valorar otras titulaciones y asignaturas
+            relacionadas. Consulta con nosotros el programa de tu
+            universidad para comprobar cómo podemos ayudarte.
+          </p>
+
+        </div>
       </section>
 
       {/* CONTENIDOS */}
 
       <section className="max-w-7xl mx-auto px-6 pb-16">
-
         <h2 className="text-3xl font-bold text-blue-900 text-center mb-4">
           ¿Qué contenidos de Química General trabajamos?
         </h2>
@@ -158,7 +292,6 @@ export default function Universidad() {
         </p>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-7">
-
           {temas.map((tema) => (
             <article
               key={tema.title}
@@ -175,27 +308,22 @@ export default function Universidad() {
               </p>
             </article>
           ))}
-
         </div>
       </section>
 
       {/* QUÉ OFRECEMOS */}
 
       <section className="max-w-7xl mx-auto px-6 pb-16">
-
         <h2 className="text-3xl font-bold text-blue-900 text-center mb-10">
           ¿Qué ofrecemos?
         </h2>
 
         <div className="grid md:grid-cols-3 gap-8">
-
           <article className="bg-white rounded-3xl shadow-xl p-8">
             <div className="text-5xl mb-5">⚗️</div>
-
             <h3 className="text-xl font-bold text-blue-900 mb-4">
               Clases personalizadas
             </h3>
-
             <p className="text-gray-700 leading-7">
               Adaptadas al nivel y necesidades de cada estudiante para
               conseguir una comprensión sólida de la asignatura.
@@ -204,11 +332,9 @@ export default function Universidad() {
 
           <article className="bg-white rounded-3xl shadow-xl p-8">
             <div className="text-5xl mb-5">📚</div>
-
             <h3 className="text-xl font-bold text-blue-900 mb-4">
               Preparación de exámenes
             </h3>
-
             <p className="text-gray-700 leading-7">
               Resolución de ejercicios, problemas, prácticas y preparación
               específica para exámenes universitarios.
@@ -217,32 +343,26 @@ export default function Universidad() {
 
           <article className="bg-white rounded-3xl shadow-xl p-8">
             <div className="text-5xl mb-5">💻</div>
-
             <h3 className="text-xl font-bold text-blue-900 mb-4">
               Clases online
             </h3>
-
             <p className="text-gray-700 leading-7">
               Clases en directo mediante pizarra digital con seguimiento
               individualizado y materiales adaptados.
             </p>
           </article>
-
         </div>
       </section>
 
       {/* METODOLOGÍA */}
 
       <section className="max-w-7xl mx-auto px-6 pb-16">
-
         <div className="bg-white rounded-3xl shadow-xl p-8 md:p-12">
-
           <h2 className="text-3xl font-bold text-blue-900 mb-8">
             Nuestra metodología de enseñanza
           </h2>
 
           <div className="grid md:grid-cols-2 gap-8 text-gray-700">
-
             <ul className="space-y-5">
               <li>✅ Explicación clara de la teoría.</li>
               <li>✅ Resolución guiada de ejercicios.</li>
@@ -256,7 +376,6 @@ export default function Universidad() {
               <li>✅ Seguimiento continuo.</li>
               <li>✅ Adaptación al ritmo del estudiante.</li>
             </ul>
-
           </div>
         </div>
       </section>
@@ -264,31 +383,25 @@ export default function Universidad() {
       {/* MODALIDADES */}
 
       <section className="max-w-7xl mx-auto px-6 pb-16">
-
         <div className="bg-blue-950 text-white rounded-3xl shadow-xl p-8 md:p-12">
-
           <h2 className="text-3xl font-bold mb-6">
             Modalidades de las clases de Química General
           </h2>
 
           <div className="grid sm:grid-cols-2 gap-5 text-lg">
-
             <p>✔ Clases individuales.</p>
             <p>✔ Clases grupales.</p>
             <p>✔ Modalidad online.</p>
             <p>✔ Atención presencial en Málaga, Nerja y Vélez-Málaga.</p>
             <p>✔ Horarios flexibles.</p>
             <p>✔ Preparación de parciales y finales.</p>
-
           </div>
-
         </div>
       </section>
 
       {/* SEO LOCAL */}
 
       <section className="max-w-5xl mx-auto px-6 pb-16">
-
         <h2 className="text-3xl font-bold text-blue-900 mb-6">
           Clases de Química General en Málaga y la Axarquía
         </h2>
@@ -306,19 +419,16 @@ export default function Universidad() {
           recursos digitales para trabajar los contenidos y resolver
           ejercicios en directo.
         </p>
-
       </section>
 
       {/* FAQ */}
 
       <section className="max-w-5xl mx-auto px-6 pb-16">
-
         <h2 className="text-3xl font-bold text-blue-900 text-center mb-10">
           Preguntas frecuentes sobre Química General
         </h2>
 
         <div className="space-y-5">
-
           <article className="bg-white rounded-2xl shadow-md p-6">
             <h3 className="text-lg font-bold text-blue-900 mb-3">
               ¿Ofrecéis clases de Química General para universitarios?
@@ -360,16 +470,13 @@ export default function Universidad() {
               exámenes finales.
             </p>
           </article>
-
         </div>
       </section>
 
       {/* CTA */}
 
       <section className="max-w-5xl mx-auto px-6 pb-16 text-center">
-
         <div className="bg-gradient-to-r from-blue-900 to-blue-700 rounded-3xl p-10 md:p-14 text-white shadow-xl">
-
           <h2 className="text-3xl font-bold mb-5">
             ¿Necesitas ayuda con Química General?
           </h2>
@@ -385,16 +492,13 @@ export default function Universidad() {
           >
             Reservar una clase
           </Link>
-
         </div>
       </section>
 
       {/* CONTACTO */}
 
       <section className="max-w-7xl mx-auto px-6 pb-16">
-
         <div className="bg-white rounded-3xl shadow-xl p-8 md:p-10">
-
           <h2 className="text-3xl font-bold text-blue-900 mb-4">
             ¿Necesitas más información?
           </h2>
@@ -406,7 +510,6 @@ export default function Universidad() {
           </p>
 
           <ContactForm />
-
         </div>
       </section>
 

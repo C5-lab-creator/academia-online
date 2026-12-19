@@ -54,6 +54,7 @@ export default function Schema() {
           "Asesoramiento a familias",
           "Preparación para Selectividad PAU",
           "Química",
+          "Física",
           "Matemáticas",
         ],
         hasOfferCatalog: {

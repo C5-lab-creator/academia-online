@@ -1,8 +1,8 @@
 
+
 import Link from "next/link";
 import Image from "next/image";
 import ContactForm from "./contactForm";
-
 
 export const metadata = {
   title:
@@ -49,6 +49,65 @@ const servicios = [
   },
 ];
 
+// GRADOS UNIVERSITARIOS RELACIONADOS
+
+const gradosRelacionados = [
+  {
+    icon: "🧪",
+    title: "Química",
+    description:
+      "Estructura de compuestos orgánicos, mecanismos de reacción, síntesis y reactividad química.",
+  },
+  {
+    icon: "💊",
+    title: "Farmacia",
+    description:
+      "Química Orgánica aplicada a medicamentos, principios activos, grupos funcionales y síntesis de fármacos.",
+  },
+  {
+    icon: "🩺",
+    title: "Medicina",
+    description:
+      "Fundamentos de química orgánica, biomoléculas y estructuras químicas de interés biológico.",
+  },
+  {
+    icon: "🔬",
+    title: "Bioquímica",
+    description:
+      "Estructura y reactividad de biomoléculas, grupos funcionales y transformaciones químicas.",
+  },
+  {
+    icon: "🧬",
+    title: "Biotecnología",
+    description:
+      "Química de biomoléculas, compuestos orgánicos y procesos relacionados con aplicaciones biotecnológicas.",
+  },
+  {
+    icon: "🐾",
+    title: "Veterinaria",
+    description:
+      "Fundamentos de química orgánica relacionados con biomoléculas, metabolismo y procesos biológicos.",
+  },
+  {
+    icon: "🌱",
+    title: "Ciencias Ambientales",
+    description:
+      "Química de compuestos orgánicos, contaminantes, reacciones y procesos químicos ambientales.",
+  },
+  {
+    icon: "⚙️",
+    title: "Ingeniería Química",
+    description:
+      "Reactividad de compuestos orgánicos, transformaciones químicas y fundamentos de síntesis.",
+  },
+  {
+    icon: "🌿",
+    title: "Biología",
+    description:
+      "Química de los seres vivos, estructura molecular y fundamentos químicos de los procesos biológicos.",
+  },
+];
+
 const contenidos = [
   "Estructura y enlace de los compuestos orgánicos.",
   "Formulación y nomenclatura de compuestos orgánicos.",
@@ -90,6 +149,11 @@ const faqs = [
     answer:
       "Trabajamos formulación, nomenclatura, estereoquímica, mecanismos de reacción, grupos funcionales, reactividad y síntesis orgánica, entre otros contenidos.",
   },
+  {
+    question: "¿En qué carreras universitarias se estudia Química Orgánica?",
+    answer:
+      "Química Orgánica aparece en diferentes grados, como Química, Farmacia, Biología, Bioquímica, Biotecnología, Medicina, Veterinaria e Ingeniería Química. Los contenidos y la denominación de las asignaturas dependen de cada universidad.",
+  },
 ];
 
 export default function Universidad() {
@@ -99,7 +163,9 @@ export default function Universidad() {
       {/* HERO */}
 
       <section className="relative overflow-hidden bg-gradient-to-br from-[#eaf3f5] via-white to-[#edf5ec]">
+
         <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-green-200/30 blur-3xl" />
+
         <div className="absolute -bottom-32 -left-32 h-96 w-96 rounded-full bg-blue-200/30 blur-3xl" />
 
         <div className="relative mx-auto max-w-7xl px-6 py-16 md:py-24">
@@ -107,6 +173,7 @@ export default function Universidad() {
           <div className="grid items-center gap-12 md:grid-cols-2">
 
             <div>
+
               <span className="inline-flex rounded-full border border-green-200 bg-white/80 px-5 py-2 text-sm font-bold text-green-800">
                 CLASES UNIVERSITARIAS · MENTE ABIERTA
               </span>
@@ -154,9 +221,11 @@ export default function Universidad() {
               <p className="mt-6 text-sm text-slate-500">
                 Clases online · Universidad · UNED · Atención personalizada
               </p>
+
             </div>
 
             <div className="relative">
+
               <div className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-[#dcebd5] to-[#e2edf3] blur-sm" />
 
               <Image
@@ -168,10 +237,13 @@ export default function Universidad() {
                 className="relative h-[320px] w-full rounded-[2rem] object-cover shadow-xl md:h-[430px]"
                 sizes="(max-width: 768px) 100vw, 50vw"
               />
+
             </div>
 
           </div>
+
         </div>
+
       </section>
 
       {/* SERVICIOS */}
@@ -179,6 +251,7 @@ export default function Universidad() {
       <section className="mx-auto max-w-7xl px-6 py-20">
 
         <div className="mx-auto mb-12 max-w-3xl text-center">
+
           <span className="text-sm font-bold uppercase tracking-[0.2em] text-[#789b70]">
             Formación universitaria
           </span>
@@ -191,15 +264,21 @@ export default function Universidad() {
             Te ayudamos a comprender la asignatura, mejorar tu razonamiento
             químico y afrontar los exámenes con mayor seguridad.
           </p>
+
         </div>
 
         <div className="grid gap-8 md:grid-cols-3">
+
           {servicios.map((servicio) => (
+
             <article
               key={servicio.title}
               className="rounded-3xl border border-slate-100 bg-white p-8 shadow-[0_10px_35px_rgba(30,64,90,0.06)] transition duration-300 hover:-translate-y-2 hover:shadow-xl"
             >
-              <div className="mb-5 text-5xl">{servicio.icon}</div>
+
+              <div className="mb-5 text-5xl">
+                {servicio.icon}
+              </div>
 
               <h3 className="mb-4 text-xl font-bold text-[#173c58]">
                 {servicio.title}
@@ -208,8 +287,73 @@ export default function Universidad() {
               <p className="leading-8 text-slate-600">
                 {servicio.description}
               </p>
+
             </article>
+
           ))}
+
+        </div>
+
+      </section>
+
+      {/* GRADOS UNIVERSITARIOS RELACIONADOS */}
+
+      <section className="mx-auto max-w-7xl px-6 pb-20">
+
+        <div className="overflow-hidden rounded-[2rem] border border-[#e4ecdf] bg-white p-8 shadow-[0_10px_35px_rgba(30,64,90,0.06)] md:p-12">
+
+          <div className="mx-auto max-w-3xl text-center">
+
+            <span className="text-sm font-bold uppercase tracking-[0.2em] text-[#789b70]">
+              Orientación académica
+            </span>
+
+            <h2 className="mt-3 text-3xl font-extrabold text-[#173c58] md:text-4xl">
+              ¿En qué carreras universitarias se estudia Química Orgánica?
+            </h2>
+
+            <p className="mt-5 text-lg leading-8 text-slate-600">
+              La Química Orgánica es una asignatura fundamental en numerosos
+              grados universitarios relacionados con las ciencias, la salud
+              y la investigación. Ofrecemos apoyo académico adaptado a los
+              contenidos de cada titulación.
+            </p>
+
+          </div>
+
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+
+            {gradosRelacionados.map((grado) => (
+
+              <article
+                key={grado.title}
+                className="rounded-3xl border border-[#edf1ee] bg-[#f6f9f7] p-6 transition duration-300 hover:-translate-y-1 hover:bg-[#eff5ed] hover:shadow-md"
+              >
+
+                <div className="mb-4 text-4xl">
+                  {grado.icon}
+                </div>
+
+                <h3 className="mb-3 text-lg font-bold text-[#173c58]">
+                  {grado.title}
+                </h3>
+
+                <p className="text-sm leading-7 text-slate-600">
+                  {grado.description}
+                </p>
+
+              </article>
+
+            ))}
+
+          </div>
+
+          <p className="mt-8 text-center text-sm leading-6 text-slate-500">
+            También podemos valorar otras titulaciones y asignaturas
+            relacionadas. Consulta con nosotros el programa de tu
+            universidad para comprobar cómo podemos ayudarte.
+          </p>
+
         </div>
 
       </section>
@@ -220,9 +364,11 @@ export default function Universidad() {
         id="contenidos"
         className="bg-white py-20"
       >
+
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 md:grid-cols-2">
 
           <div>
+
             <span className="text-sm font-bold uppercase tracking-[0.2em] text-[#789b70]">
               Programa de contenidos
             </span>
@@ -236,23 +382,38 @@ export default function Universidad() {
               adaptando las explicaciones y los ejercicios al temario
               de tu universidad o centro de estudios.
             </p>
+
           </div>
 
           <div className="rounded-3xl bg-[#f3f7f1] p-8 md:p-10">
+
             <ul className="space-y-4">
+
               {contenidos.map((contenido) => (
+
                 <li
                   key={contenido}
                   className="flex items-start gap-3 text-slate-700"
                 >
-                  <span className="mt-1 font-bold text-[#729d68]">✓</span>
-                  <span className="leading-7">{contenido}</span>
+
+                  <span className="mt-1 font-bold text-[#729d68]">
+                    ✓
+                  </span>
+
+                  <span className="leading-7">
+                    {contenido}
+                  </span>
+
                 </li>
+
               ))}
+
             </ul>
+
           </div>
 
         </div>
+
       </section>
 
       {/* METODOLOGÍA */}
@@ -262,6 +423,7 @@ export default function Universidad() {
         <div className="rounded-[2rem] border border-slate-100 bg-white p-8 shadow-sm md:p-12">
 
           <div className="max-w-3xl">
+
             <span className="text-sm font-bold uppercase tracking-[0.2em] text-[#789b70]">
               Nuestra metodología
             </span>
@@ -275,14 +437,18 @@ export default function Universidad() {
               práctica para que puedas entender por qué se producen las
               reacciones y cómo resolver los ejercicios.
             </p>
+
           </div>
 
           <div className="mt-10 grid gap-5 md:grid-cols-2">
+
             {metodologia.map((item, index) => (
+
               <div
                 key={item}
                 className="flex gap-4 rounded-2xl bg-[#f6f9f7] p-5"
               >
+
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e1edd9] font-bold text-[#42684c]">
                   {index + 1}
                 </span>
@@ -290,11 +456,15 @@ export default function Universidad() {
                 <p className="leading-7 text-slate-700">
                   {item}
                 </p>
+
               </div>
+
             ))}
+
           </div>
 
         </div>
+
       </section>
 
       {/* MODALIDADES */}
@@ -309,25 +479,31 @@ export default function Universidad() {
               Elige la modalidad que mejor se adapte a tus necesidades
               académicas y disponibilidad.
             </p>
+
           </div>
 
           <div className="mt-10 grid gap-6 md:grid-cols-2">
 
             <div className="rounded-2xl border border-white/15 bg-white/10 p-7">
+
               <div className="mb-4 text-4xl">👤</div>
 
               <p className="mt-3 leading-7 text-white/80">
-                Clases individuales. Atención individualizada, resolución de dudas y planificación
+                Atención individualizada, resolución de dudas y planificación
                 de las clases según tus objetivos.
               </p>
+
             </div>
 
             <div className="rounded-2xl border border-white/15 bg-white/10 p-7">
+
               <div className="mb-4 text-4xl">👥</div>
 
               <p className="mt-3 leading-7 text-white/80">
-                Clases grupales.Aprendizaje compartido y resolución de ejercicios en grupos.
+                Aprendizaje compartido y resolución de ejercicios en grupos
+                reducidos.
               </p>
+
             </div>
 
           </div>
@@ -338,6 +514,7 @@ export default function Universidad() {
           </p>
 
         </div>
+
       </section>
 
       {/* UBICACIÓN Y SEO LOCAL */}
@@ -367,6 +544,7 @@ export default function Universidad() {
       <section className="mx-auto max-w-5xl px-6 pb-20">
 
         <div className="mb-10 text-center">
+
           <span className="text-sm font-bold uppercase tracking-[0.2em] text-[#789b70]">
             Resolvemos tus dudas
           </span>
@@ -374,14 +552,18 @@ export default function Universidad() {
           <h2 className="mt-3 text-3xl font-extrabold text-[#173c58] md:text-4xl">
             Preguntas frecuentes sobre Química Orgánica
           </h2>
+
         </div>
 
         <div className="space-y-4">
+
           {faqs.map((faq) => (
+
             <article
               key={faq.question}
               className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm"
             >
+
               <h3 className="text-lg font-bold text-[#173c58]">
                 {faq.question}
               </h3>
@@ -389,8 +571,11 @@ export default function Universidad() {
               <p className="mt-3 leading-7 text-slate-600">
                 {faq.answer}
               </p>
+
             </article>
+
           ))}
+
         </div>
 
       </section>
@@ -401,9 +586,6 @@ export default function Universidad() {
 
         <div className="mx-auto max-w-3xl">
 
-          <h2 className="text-3xl font-extrabold text-white md:text-4xl">
-            ¿Necesitas ayuda con Química Orgánica?
-          </h2>
 
           <p className="mt-5 text-lg leading-8 text-white/85">
             Cuéntanos qué asignatura estás cursando y cuáles son tus
@@ -419,6 +601,7 @@ export default function Universidad() {
           </Link>
 
         </div>
+
       </section>
 
       {/* CONTACTO */}
@@ -440,6 +623,7 @@ export default function Universidad() {
           <ContactForm />
 
         </div>
+
       </section>
 
     </main>

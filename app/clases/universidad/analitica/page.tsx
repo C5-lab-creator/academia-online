@@ -145,6 +145,124 @@ export default function Universidad() {
 
         </div>
 
+
+{/* GRADOS UNIVERSITARIOS RELACIONADOS */}
+
+<section className="max-w-7xl mx-auto px-6 py-12">
+
+  <div className="bg-white rounded-[2rem] shadow-lg border border-slate-100 p-8 md:p-12">
+
+    <div className="text-center mb-10">
+
+      <span className="text-sm font-bold uppercase tracking-[0.2em] text-[#729d68]">
+        Titulaciones universitarias
+      </span>
+
+      <h2 className="text-3xl md:text-4xl font-extrabold text-[#173c58] mt-4 mb-5">
+        ¿En qué carreras universitarias se estudia Química Analítica?
+      </h2>
+
+      <p className="text-lg text-slate-600 leading-8 max-w-3xl mx-auto">
+        La Química Analítica está presente en diferentes grados universitarios
+        relacionados con las ciencias experimentales, la salud, la química
+        y la tecnología. Estos son algunos de los estudios en los que se
+        trabajan sus fundamentos y aplicaciones.
+      </p>
+
+    </div>
+
+    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+
+      {[
+        {
+          icon: "🧪",
+          title: "Química",
+          description:
+            "Análisis cualitativo y cuantitativo, técnicas instrumentales, volumetrías y métodos de separación."
+        },
+        {
+          icon: "💊",
+          title: "Farmacia",
+          description:
+            "Análisis de medicamentos, control de calidad farmacéutico, identificación de sustancias y técnicas analíticas."
+        },
+        {
+          icon: "🩺",
+          title: "Medicina",
+          description:
+            "Fundamentos de análisis clínicos, determinación de biomoléculas y técnicas de diagnóstico en laboratorio."
+        },
+        {
+          icon: "🔬",
+          title: "Biología",
+          description:
+            "Análisis de muestras biológicas, identificación de sustancias y técnicas de laboratorio."
+        },
+        {
+          icon: "🧬",
+          title: "Bioquímica",
+          description:
+            "Determinación y cuantificación de biomoléculas, análisis de proteínas y técnicas bioanalíticas."
+        },
+        {
+          icon: "🧫",
+          title: "Biotecnología",
+          description:
+            "Métodos analíticos aplicados a procesos biotecnológicos, control de muestras y caracterización de productos."
+        },
+        {
+          icon: "🌱",
+          title: "Ciencias Ambientales",
+          description:
+            "Análisis de contaminantes, control de calidad del agua y determinación de sustancias en muestras ambientales."
+        },
+        {
+          icon: "⚗️",
+          title: "Ingeniería Química",
+          description:
+            "Control analítico de procesos industriales, análisis de materias primas y caracterización de productos químicos."
+        },
+        {
+          icon: "🥼",
+          title: "Ciencia y Tecnología de los Alimentos",
+          description:
+            "Análisis de composición, detección de contaminantes y control de calidad y seguridad alimentaria."
+        }
+      ].map((grado) => (
+
+        <article
+          key={grado.title}
+          className="rounded-3xl bg-[#f5f8f7] border border-slate-100 p-6 hover:shadow-md hover:-translate-y-1 transition duration-300"
+        >
+
+          <div className="text-3xl mb-4">
+            {grado.icon}
+          </div>
+
+          <h3 className="text-base font-bold text-[#173c58] mb-3">
+            {grado.title}
+          </h3>
+
+          <p className="text-sm text-slate-600 leading-6">
+            {grado.description}
+          </p>
+
+        </article>
+
+      ))}
+
+    </div>
+
+    <p className="text-sm text-slate-500 text-center mt-8 leading-6">
+      Los contenidos y la denominación de las asignaturas pueden variar
+      según la universidad y el plan de estudios de cada titulación.
+    </p>
+
+  </div>
+
+</section>
+
+
         {/* CONTENIDOS */}
 
         <div className="bg-white rounded-3xl shadow-xl p-10 mb-12">

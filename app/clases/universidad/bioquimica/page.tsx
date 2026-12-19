@@ -128,6 +128,136 @@ export default function Universidad() {
 
       </section>
 
+
+{/* GRADOS UNIVERSITARIOS RELACIONADOS */}
+
+<section className="max-w-7xl mx-auto px-6 py-12">
+
+  <div className="bg-white rounded-[2rem] shadow-lg border border-slate-100 p-8 md:p-12">
+
+    <div className="text-center mb-10">
+
+      <span className="text-sm font-bold uppercase tracking-[0.2em] text-[#729d68]">
+        Titulaciones universitarias
+      </span>
+
+      <h2 className="text-3xl md:text-4xl font-extrabold text-[#173c58] mt-4 mb-5">
+        ¿En qué carreras universitarias se estudia Bioquímica?
+      </h2>
+
+      <p className="text-lg text-slate-600 leading-8 max-w-3xl mx-auto">
+        La Bioquímica está presente en numerosas titulaciones universitarias
+        relacionadas con las ciencias de la salud, la biología, la química
+        y la investigación biomédica. Estos son algunos de los grados
+        en los que se estudian sus fundamentos y aplicaciones.
+      </p>
+
+    </div>
+
+    <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+
+      {[
+        {
+          icon: "🧬",
+          title: "Bioquímica",
+          description:
+            "Estructura y función de biomoléculas, metabolismo, enzimas y mecanismos moleculares de los seres vivos."
+        },
+        {
+          icon: "🔬",
+          title: "Biología",
+          description:
+            "Procesos celulares, metabolismo, genética molecular y fundamentos químicos de los sistemas biológicos."
+        },
+        {
+          icon: "🧫",
+          title: "Biotecnología",
+          description:
+            "Bioquímica de proteínas, enzimas, metabolismo y aplicaciones biotecnológicas de los procesos celulares."
+        },
+        {
+          icon: "🩺",
+          title: "Medicina",
+          description:
+            "Bioquímica clínica, metabolismo humano, biomoléculas y bases moleculares de las enfermedades."
+        },
+        {
+          icon: "💊",
+          title: "Farmacia",
+          description:
+            "Bioquímica del organismo, metabolismo de fármacos, enzimas y mecanismos moleculares de acción."
+        },
+        {
+          icon: "🐾",
+          title: "Veterinaria",
+          description:
+            "Metabolismo animal, bioquímica de tejidos, proteínas y procesos moleculares relacionados con la salud animal."
+        },
+        {
+          icon: "⚗️",
+          title: "Química",
+          description:
+            "Química de biomoléculas, estructura molecular, reacciones bioquímicas y fundamentos de química biológica."
+        },
+        {
+          icon: "🏥",
+          title: "Enfermería",
+          description:
+            "Fundamentos del metabolismo, bioquímica de la sangre, equilibrio metabólico y biomoléculas del organismo."
+        },
+        {
+          icon: "🥗",
+          title: "Nutrición Humana y Dietética",
+          description:
+            "Metabolismo de nutrientes, bioquímica de la alimentación y procesos de obtención y utilización de energía."
+        },
+        {
+          icon: "🥼",
+          title: "Ciencia y Tecnología de los Alimentos",
+          description:
+            "Composición bioquímica de los alimentos, enzimas, proteínas y transformaciones durante el procesado."
+        },
+        {
+          icon: "🧪",
+          title: "Ciencias Biomédicas",
+          description:
+            "Bases moleculares de la salud y la enfermedad, señalización celular, metabolismo y mecanismos bioquímicos."
+        }
+      ].map((grado) => (
+
+        <article
+          key={grado.title}
+          className="rounded-3xl bg-[#f5f8f7] border border-slate-100 p-6 hover:shadow-md hover:-translate-y-1 transition duration-300"
+        >
+
+          <div className="text-3xl mb-4">
+            {grado.icon}
+          </div>
+
+          <h3 className="text-base font-bold text-[#173c58] mb-3">
+            {grado.title}
+          </h3>
+
+          <p className="text-sm text-slate-600 leading-6">
+            {grado.description}
+          </p>
+
+        </article>
+
+      ))}
+
+    </div>
+
+    <p className="text-sm text-slate-500 text-center mt-8 leading-6">
+      Los contenidos y la denominación de las asignaturas pueden variar
+      según la universidad y el plan de estudios de cada titulación.
+    </p>
+
+  </div>
+
+</section>
+
+
       {/* CONTENIDOS */}
 
       <section className="max-w-7xl mx-auto px-6 py-16">
