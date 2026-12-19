@@ -785,52 +785,6 @@ export default function FormacionProfesional() {
 
         </section>
 
-        {/* ENLACES INTERNOS */}
-
-        <section className="mb-12 rounded-3xl bg-white p-8 shadow-xl">
-
-          <h2 className="mb-5 text-2xl font-bold text-blue-900">
-            Refuerza también tus asignaturas
-          </h2>
-
-          <p className="mb-6 leading-7 text-gray-700">
-            Si necesitas reforzar una materia concreta, puedes
-            consultar nuestros servicios de apoyo académico:
-          </p>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-
-            <Link
-              href="/clases/bachillerato/matematicasbach"
-              className="rounded-xl bg-blue-50 p-4 font-semibold text-blue-900 transition hover:bg-blue-100"
-            >
-              Clases particulares de matemáticas →
-            </Link>
-
-            <Link
-              href="/clases/bachillerato/fisicabach"
-              className="rounded-xl bg-blue-50 p-4 font-semibold text-blue-900 transition hover:bg-blue-100"
-            >
-              Clases particulares de física →
-            </Link>
-
-            <Link
-              href="/clases/bachillerato/quimicabach"
-              className="rounded-xl bg-blue-50 p-4 font-semibold text-blue-900 transition hover:bg-blue-100"
-            >
-              Clases particulares de química →
-            </Link>
-
-            <Link
-              href="/contacto"
-              className="rounded-xl bg-blue-50 p-4 font-semibold text-blue-900 transition hover:bg-blue-100"
-            >
-              Contactar con Mente Abierta →
-            </Link>
-
-          </div>
-
-        </section>
 
         {/* CTA RESERVA */}
 
