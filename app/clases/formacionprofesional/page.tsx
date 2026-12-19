@@ -7,35 +7,33 @@ import ContactForm from "./contact";
 const SITE_URL = "https://academia-menteabierta.com";
 const PAGE_URL = `${SITE_URL}/formacionprofesional`;
 
-
-
 export const metadata: Metadata = {
   title:
     "Clases de Química para FP | Grado Medio y Superior | Mente Abierta",
 
   description:
-    "Clases particulares de Química para Formación Profesional (FP). Apoyo en Matemáticas, Física, Química y módulos profesionales de Grado Medio y Superior. Online y presencial en Málaga, Nerja y Vélez-Málaga.",
+    "Clases particulares de Química para FP de Grado Medio y Superior. Química aplicada, formulación, análisis químico y laboratorio. Online y presencial en Málaga, Nerja y Vélez-Málaga.",
 
   keywords: [
     "clases de química para FP",
     "clases particulares de química FP",
     "profesor de química para FP",
-    "apoyo química Formación Profesional",
-    "clases particulares Formación Profesional",
-    "clases particulares FP",
-    "clases FP Grado Medio",
-    "clases FP Grado Superior",
+    "química Formación Profesional",
+    "apoyo química FP",
+    "química aplicada FP",
+    "formulación química FP",
+    "análisis químico FP",
+    "operaciones de laboratorio FP",
+    "química industrial FP",
     "química Grado Medio",
     "química Grado Superior",
+    "clases particulares FP",
     "refuerzo módulos profesionales",
     "preparación exámenes FP",
-    "Matemáticas para FP",
-    "Física para FP",
-    "Química para FP online",
-    "clases FP online",
-    "clases FP Málaga",
-    "clases FP Nerja",
-    "clases FP Vélez-Málaga",
+    "clases de química FP online",
+    "clases de química FP Málaga",
+    "clases de química FP Nerja",
+    "clases de química FP Vélez-Málaga",
     "Mente Abierta Academia",
   ],
 
@@ -45,9 +43,9 @@ export const metadata: Metadata = {
 
   openGraph: {
     title:
-      "Clases de Química para FP | Mente Abierta Academia",
+      "Clases de Química para FP | Grado Medio y Superior | Mente Abierta",
     description:
-      "Apoyo en Química, Matemáticas y Física para estudiantes de Formación Profesional de Grado Medio y Superior. Clases online y presenciales en Málaga, Nerja y Vélez-Málaga.",
+      "Apoyo especializado en Química para Formación Profesional. Formulación, química aplicada, análisis químico y laboratorio. Clases online y presenciales en Málaga, Nerja y Vélez-Málaga.",
     url: PAGE_URL,
     siteName: "Mente Abierta Academia",
     locale: "es_ES",
@@ -57,17 +55,16 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/formacionprofesional.jpeg`,
         width: 1200,
         height: 630,
-        alt: "Clases particulares de Química y apoyo académico para Formación Profesional",
+        alt: "Clases particulares de Química para Formación Profesional",
       },
     ],
   },
 
   twitter: {
     card: "summary_large_image",
-    title:
-      "Clases de Química para FP | Mente Abierta Academia",
+    title: "Clases de Química para FP | Mente Abierta",
     description:
-      "Clases de Química, Matemáticas y Física para FP de Grado Medio y Superior. Online y presencial en Málaga, Nerja y Vélez-Málaga.",
+      "Química para FP de Grado Medio y Superior. Clases online y presenciales en Málaga, Nerja y Vélez-Málaga.",
     images: [`${SITE_URL}/formacionprofesional.jpeg`],
   },
 
@@ -83,8 +80,6 @@ export const metadata: Metadata = {
     },
   },
 };
-
-
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -387,9 +382,10 @@ export default function FormacionProfesional() {
                 Mente Abierta Academia
               </p>
 
-              <h1 className="mb-6 text-4xl font-bold text-blue-900 md:text-5xl">
-                Clases particulares de Formación Profesional (FP)
-              </h1>
+<h1 className="mb-6 text-4xl font-bold text-blue-900 md:text-5xl">
+  Clases particulares de Química, Física y Matemáticas para FP
+  de Grado Medio y Grado Superior
+</h1>
 
               <p className="mb-5 text-lg leading-8 text-gray-700">
                 ¿Estudias un ciclo de Formación Profesional y necesitas
@@ -474,6 +470,129 @@ export default function FormacionProfesional() {
           </p>
 
         </section>
+
+{/* CLASES DE QUÍMICA PARA FP */}
+
+<section
+  className="mb-12 rounded-3xl border border-green-100 bg-white p-8 shadow-xl md:p-10"
+  aria-labelledby="quimica-fp"
+>
+  <div className="mb-8">
+    <span className="text-sm font-bold uppercase tracking-wide text-green-700">
+      Especialidad en Formación Profesional
+    </span>
+
+    <h2
+      id="quimica-fp"
+      className="mt-3 text-3xl font-bold text-blue-900"
+    >
+      Clases particulares de Química para FP de Grado Medio y Superior
+    </h2>
+
+    <p className="mt-5 text-lg leading-8 text-gray-700">
+      En Mente Abierta Academia ofrecemos clases particulares de
+      Química para estudiantes de Formación Profesional que necesitan
+      reforzar los contenidos de sus módulos profesionales, comprender
+      los conceptos fundamentales y preparar sus exámenes.
+    </p>
+
+    <p className="mt-4 leading-8 text-gray-700">
+      Trabajamos especialmente los contenidos de química general,
+      química aplicada, formulación, nomenclatura, análisis químico
+      y operaciones de laboratorio. Adaptamos las explicaciones
+      y los ejercicios al ciclo formativo, al temario y al nivel
+      de cada estudiante.
+    </p>
+  </div>
+
+  <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+
+    {[
+      {
+        title: "Química general y aplicada",
+        description:
+          "Estructura atómica, tabla periódica, enlaces químicos, propiedades de la materia y reacciones químicas.",
+      },
+      {
+        title: "Formulación y nomenclatura",
+        description:
+          "Formulación inorgánica y orgánica, identificación de compuestos y nomenclatura química.",
+      },
+      {
+        title: "Cálculos químicos",
+        description:
+          "Mol, masa molecular, estequiometría, reactivo limitante y cálculos relacionados con las reacciones químicas.",
+      },
+      {
+        title: "Disoluciones y concentraciones",
+        description:
+          "Preparación de disoluciones, molaridad, porcentajes, diluciones y cálculos de concentraciones.",
+      },
+      {
+        title: "Análisis químico",
+        description:
+          "Fundamentos del análisis químico, volumetrías, técnicas analíticas e interpretación de resultados.",
+      },
+      {
+        title: "Operaciones de laboratorio",
+        description:
+          "Material de laboratorio, procedimientos básicos, técnicas experimentales y tratamiento de datos.",
+      },
+      {
+        title: "Ácido-base y redox",
+        description:
+          "Equilibrio químico, pH, neutralización, oxidación-reducción y resolución de problemas.",
+      },
+      {
+        title: "Química industrial",
+        description:
+          "Fundamentos de procesos químicos, transformaciones de sustancias y conceptos de química industrial.",
+      },
+      {
+        title: "Preparación de exámenes",
+        description:
+          "Resolución de ejercicios de clase, actividades, pruebas parciales, recuperaciones y exámenes finales.",
+      },
+    ].map((item) => (
+      <article
+        key={item.title}
+        className="rounded-2xl bg-gradient-to-br from-blue-50 to-green-50 p-6"
+      >
+        <h3 className="mb-3 text-lg font-bold text-blue-900">
+          {item.title}
+        </h3>
+
+        <p className="leading-7 text-gray-700">
+          {item.description}
+        </p>
+      </article>
+    ))}
+
+  </div>
+
+  <div className="mt-10 rounded-2xl bg-blue-900 p-7 text-white">
+
+    <h3 className="mb-4 text-xl font-bold">
+      ¿Necesitas ayuda con Química en tu ciclo formativo?
+    </h3>
+
+    <p className="mb-6 leading-7 text-white/90">
+      Tanto si estudias un ciclo de Grado Medio como uno de Grado
+      Superior, podemos ayudarte a comprender la teoría, resolver
+      problemas y preparar tus evaluaciones. Ofrecemos clases
+      online y presenciales en Málaga, Nerja y Vélez-Málaga,
+      según disponibilidad.
+    </p>
+
+    <Link
+      href="/reservas?servicio=formacionprofesional"
+      className="inline-flex rounded-xl bg-green-500 px-7 py-4 font-bold text-white transition hover:bg-green-600"
+    >
+      Reservar clases de Química para FP
+    </Link>
+
+  </div>
+</section>
 
         {/* SERVICIOS */}
 

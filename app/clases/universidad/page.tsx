@@ -300,6 +300,17 @@ export default function Universidad() {
         </section>
 
       </div>
+     
+      <p className="mt-8 text-gray-600">
+  ¿Estudias Formación Profesional y necesitas apoyo en
+  química? Consulta nuestras{" "}
+  <Link
+    href="/clases/formacionprofesional"
+    className="font-semibold text-blue-800 underline"
+  >
+    clases particulares de Química para FP
+  </Link>.
+</p>
 
       {/* Contacto */}
       <section className="text-center bg-gradient-to-r from-blue-50 to-green-50 rounded-2xl p-8 md:p-10 mt-12">

@@ -437,6 +437,7 @@ const c = colores[t.color as keyof typeof colores];
         </div>
       </section>
 
+
       {/* CTA */}
       <section className="mx-4 sm:mx-auto mb-12 sm:mb-20 max-w-7xl overflow-hidden rounded-3xl bg-gradient-to-r from-[#173c58] to-[#285b60] px-6 py-14 sm:px-10 sm:py-20 text-center shadow-xl">
 
