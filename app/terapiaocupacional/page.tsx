@@ -21,10 +21,7 @@ export const metadata: Metadata = {
     "neurodesarrollo infantil",
     "neurorehabilitación",
     "estimulación cognitiva en demencias",
-    "asesoramiento online terapia ocupacional",
-    "asesoramiento selectividad alimentaria autismo",
-    "asesoramiento neurodesarrollo infantil",
-    "asesoramiento a familias online",
+
   ],
 };
 

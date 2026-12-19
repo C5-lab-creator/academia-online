@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 
-
 export const metadata: Metadata = {
   title:
     "Asesoramiento Online en Terapia Ocupacional | Familias",
@@ -30,6 +29,10 @@ export const metadata: Metadata = {
     "orientación profesional para padres",
     "asesoramiento para familias de niños con TEA",
     "terapia ocupacional para familias en España",
+    "asesoramiento online terapia ocupacional",
+    "asesoramiento selectividad alimentaria autismo",
+    "asesoramiento neurodesarrollo infantil",
+    "asesoramiento a familias online",
     "Academia Mente Abierta",
   ],
 
