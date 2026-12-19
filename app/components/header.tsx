@@ -26,7 +26,7 @@ const menu: MenuGroup[] = [
           { href: "/clases/pruebasdeacceso", label: "Pruebas de acceso mayores de 25 años" },
           { href: "/clases/universidad", label: "Universidad" },
           { href: "/clases/uned", label: "UNED" },
-          { href: "/clases/formacionprofesional", label: "FP" },
+          { href: "/clases/formacionprofesional", label: "Formación Profesional" },
           { href: "/clases/primaria-eso", label: "Primaria y ESO" },
           { href: "/clases/alumnos-nee", label: "Alumnos con NEE" },
           { href: "/clases/grupos", label: "Grupos reducidos" },
