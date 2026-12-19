@@ -113,7 +113,7 @@ export default function Neurodesarrollo() {
               </p>
 
               <h1 className="text-4xl font-bold text-blue-900 mb-6">
-                Terapia ocupacional infantil y adolescente en Málaga y Granada
+                Terapia ocupacional infanto-juvenil en Málaga y Granada
               </h1>
 
               <p className="text-gray-700 text-lg leading-8 mb-5">
@@ -409,6 +409,45 @@ export default function Neurodesarrollo() {
           </p>
 
         </section>
+
+{/* ASESORAMIENTO ONLINE A FAMILIAS */}
+
+<section className="bg-blue-50 border border-blue-100 rounded-3xl shadow-lg p-8 sm:p-10 mb-12">
+
+  <div className="max-w-4xl mx-auto text-center">
+
+    <span className="inline-block bg-blue-100 text-blue-800 text-sm font-bold px-4 py-2 rounded-full mb-4">
+      ACOMPAÑAMIENTO FAMILIAR ONLINE
+    </span>
+
+    <h2 className="text-2xl sm:text-3xl font-bold text-blue-900 mb-5">
+      ¿Necesitas orientación para acompañar a tu hijo en casa?
+    </h2>
+
+    <p className="text-gray-700 text-lg leading-8 mb-5">
+      Además de nuestras sesiones de terapia ocupacional infantil,
+      ofrecemos asesoramiento online a familias de toda España.
+      Te ayudamos a comprender las necesidades de tu hijo y a
+      encontrar estrategias prácticas para favorecer su desarrollo,
+      autonomía y participación en las actividades cotidianas.
+    </p>
+
+    <p className="text-gray-700 leading-7 mb-7">
+      Podemos orientarte sobre neurodesarrollo infantil, TEA,
+      TDAH, integración sensorial, alimentación, autonomía
+      y organización de rutinas familiares.
+    </p>
+
+    <Link
+      href="/asesoramientofamilias"
+      className="inline-flex items-center justify-center bg-blue-900 hover:bg-blue-800 text-white font-bold px-8 py-4 rounded-xl transition-colors"
+    >
+      Descubre nuestro asesoramiento online →
+    </Link>
+
+  </div>
+
+</section>
 
         {/* LOCALIZACIÓN */}
 

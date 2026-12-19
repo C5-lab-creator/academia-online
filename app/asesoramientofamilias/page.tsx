@@ -4,35 +4,28 @@ import Image from "next/image";
 
 export const metadata: Metadata = {
   title:
-    "Asesoramiento Online en Terapia Ocupacional | Familias",
+    "Asesoramiento Familiar Online | Terapia Ocupacional – Academia Mente Abierta",
 
   description:
-    "Asesoramiento online en Terapia Ocupacional para familias de toda España. Orientación profesional sobre desarrollo infantil, TEA, TDAH, integración sensorial, alimentación y autonomía.",
+    "¿Tienes dudas sobre el desarrollo de tu hijo? Asesoramiento familiar online con terapeuta ocupacional. TEA, TDAH, integración sensorial, alimentación y autonomía. Atención en toda España.",
 
   keywords: [
-    "asesoramiento online terapia ocupacional",
+    "asesoramiento familiar online",
+    "asesoramiento familias terapia ocupacional",
     "terapia ocupacional online",
-    "asesoramiento a familias online",
-    "orientación familiar terapia ocupacional",
-    "terapia ocupacional infantil online",
-    "asesoramiento sobre neurodesarrollo infantil",
-    "orientación sobre TEA",
+    "terapeuta ocupacional online",
+    "orientación familiar online",
+    "asesoramiento desarrollo infantil",
+    "asesoramiento infantil online",
+    "orientación familiar TEA",
     "asesoramiento familias TDAH",
     "integración sensorial infantil",
-    "dificultades de procesamiento sensorial",
+    "procesamiento sensorial infantil",
     "selectividad alimentaria infantil",
-    "asesoramiento alimentación infantil",
     "autonomía infantil",
-    "desarrollo infantil y terapia ocupacional",
-    "terapeuta ocupacional online",
-    "consulta online terapia ocupacional",
-    "orientación profesional para padres",
-    "asesoramiento para familias de niños con TEA",
-    "terapia ocupacional para familias en España",
-    "asesoramiento online terapia ocupacional",
-    "asesoramiento selectividad alimentaria autismo",
-    "asesoramiento neurodesarrollo infantil",
-    "asesoramiento a familias online",
+    "neurodesarrollo infantil",
+    "asesoramiento padres e hijos",
+    "consulta terapia ocupacional online",
     "Academia Mente Abierta",
   ],
 
@@ -41,10 +34,9 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
-    title:
-      "Asesoramiento Online en Terapia Ocupacional para Familias",
+    title: "Asesoramiento Familiar Online | Academia Mente Abierta",
     description:
-      "Recibe orientación profesional online sobre neurodesarrollo, TEA, TDAH, integración sensorial, alimentación y autonomía. Atención a familias de toda España.",
+      "Orientación profesional online para familias sobre desarrollo infantil, TEA, TDAH, integración sensorial, alimentación y autonomía.",
     url: "/asesoramientofamilias",
     siteName: "Academia Mente Abierta",
     locale: "es_ES",
@@ -54,7 +46,7 @@ export const metadata: Metadata = {
         url: "/asesoramiento.jpeg",
         width: 700,
         height: 520,
-        alt: "Asesoramiento online en Terapia Ocupacional para familias",
+        alt: "Asesoramiento familiar online en Terapia Ocupacional",
       },
     ],
   },
@@ -62,10 +54,6 @@ export const metadata: Metadata = {
   robots: {
     index: true,
     follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-    },
   },
 };
 
@@ -293,6 +281,63 @@ export default function AsesoramientoOnline() {
           </div>
         </div>
       </section>
+
+{/* ENLACE A SESIONES INFANTILES */}
+<section className="bg-white py-14 sm:py-16">
+  <div className="max-w-6xl mx-auto px-5 sm:px-8">
+    <div className="bg-blue-50 border border-blue-100 rounded-3xl p-7 sm:p-10">
+      <div className="grid lg:grid-cols-2 gap-8 items-center">
+
+        <div>
+          <span className="inline-block bg-blue-100 text-blue-800 text-sm font-bold px-4 py-2 rounded-full mb-4">
+            TERAPIA OCUPACIONAL INFANTIL
+          </span>
+
+          <h2 className="text-2xl sm:text-3xl font-bold text-blue-950 mb-5">
+            ¿Buscas sesiones de Terapia Ocupacional para tu hijo?
+          </h2>
+
+          <p className="text-gray-700 leading-8 mb-5">
+            Además del asesoramiento online a familias, ofrecemos
+            sesiones de intervención infantil para acompañar a niños
+            con dificultades en su desarrollo, autonomía, procesamiento
+            sensorial y participación en las actividades cotidianas.
+          </p>
+
+          <p className="text-gray-700 leading-8 mb-7">
+            Trabajamos de forma individualizada para favorecer el
+            desarrollo de habilidades y potenciar la autonomía
+            infantil mediante actividades adaptadas a las necesidades
+            de cada niño.
+          </p>
+
+          <Link
+            href="/estimulacioncognitiva/neurodesarrollo"
+            className="inline-flex items-center justify-center bg-blue-700 hover:bg-blue-800 text-white font-bold px-7 py-4 rounded-xl transition-colors"
+          >
+            Descubre nuestras sesiones infantiles →
+          </Link>
+        </div>
+
+        <div className="bg-white rounded-2xl p-6 shadow-sm">
+          <h3 className="text-xl font-bold text-blue-900 mb-4">
+            ¿En qué podemos ayudar a tu hijo?
+          </h3>
+
+          <ul className="space-y-3 text-gray-700 leading-7">
+            <li>✓ Desarrollo y neurodesarrollo infantil.</li>
+            <li>✓ Integración y procesamiento sensorial.</li>
+            <li>✓ Autonomía en las actividades cotidianas.</li>
+            <li>✓ Habilidades motoras y coordinación.</li>
+            <li>✓ Participación en el juego y aprendizaje.</li>
+            <li>✓ Acompañamiento en dificultades del desarrollo.</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
 
       {/* CÓMO FUNCIONA */}
       <section className="bg-blue-50 py-14 sm:py-20">
