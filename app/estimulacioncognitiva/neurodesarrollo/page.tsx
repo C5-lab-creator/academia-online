@@ -32,7 +32,7 @@ export const metadata = {
 
   alternates: {
     canonical:
-      "https://academia-menteabierta.com/terapia-ocupacional-infantil",
+      "https://academia-menteabierta.com/estimulacioncognitiva/neurodesarrollo",
   },
 
   openGraph: {
@@ -41,7 +41,7 @@ export const metadata = {
     description:
       "Intervención en terapia ocupacional para niños y adolescentes con TEA, TDAH y dificultades del neurodesarrollo. Integración sensorial, autonomía y acompañamiento familiar.",
     url:
-      "https://academia-menteabierta.com/terapia-ocupacional-infantil",
+      "https://academia-menteabierta.com/estimulacioncognitiva/neurodesarrollo",
     siteName: "Academia Mente Abierta",
     locale: "es_ES",
     type: "website",
