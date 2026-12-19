@@ -136,7 +136,7 @@ export default function Universidad() {
         <p className="text-gray-700 leading-relaxed">
           Trabajamos distintas ramas de la Química mediante explicaciones
           personalizadas, resolución de problemas y preparación de
-          parciales y exámenes finales. Las clases se realizan online
+          parciales y exámenes finales. Las clases se realizan online en toda España
           y, según disponibilidad, de forma presencial en Málaga,
           Nerja y Vélez-Málaga.
         </p>
