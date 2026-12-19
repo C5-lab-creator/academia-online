@@ -17,13 +17,12 @@ export default function Matematicas() {
             <div className="flex-1">
 
               <h1 className="text-4xl font-bold text-blue-900 mb-6">
-                🎓 Matemáticas
+                🎓 Matemáticas 1º Bachillerato
               </h1>
 
               <p className="text-gray-700 text-lg leading-8 mb-6">
-                Clases particulares de Matemáticas para estudiantes de ESO,
-                Bachillerato y otras etapas educativas, adaptadas al nivel,
-                ritmo y objetivos de cada alumno. Nuestro objetivo es que el
+                Clases particulares de Matemáticas para estudiantes de 1º Bachillerato,
+                adaptadas al nivel, ritmo y objetivos de cada alumno. Nuestro objetivo es que el
                 estudiante comprenda los conceptos, gane seguridad y mejore sus
                 resultados académicos.
               </p>
