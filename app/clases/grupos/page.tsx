@@ -165,6 +165,23 @@ const faqs = [
     answer:
       "Puedes contactar con Mente Abierta Academia mediante WhatsApp o el formulario de esta página. Te informaremos de las modalidades, los grupos disponibles y sus condiciones.",
   },
+
+{
+  question: "¿Dónde se imparten las clases grupales presenciales?",
+  answer:
+    "Mente Abierta Academia ofrece clases grupales presenciales en Málaga, Nerja y Vélez-Málaga, según las materias y grupos disponibles. También puedes elegir la modalidad online.",
+},
+{
+  question: "¿Puedo elegir entre clases online y presenciales?",
+  answer:
+    "Sí. Disponemos de clases grupales online y modalidades presenciales en Málaga, Nerja y Vélez-Málaga. Puedes consultar qué opción está disponible para tu asignatura y nivel.",
+},
+{
+  question: "¿Las clases presenciales son en Málaga capital, Nerja y Vélez-Málaga?",
+  answer:
+    "Ofrecemos atención presencial en estas localidades. Para conocer la ubicación concreta, los grupos y la disponibilidad, contacta con nuestro equipo.",
+},
+
 ];
 
 export default function ClasesGrupales() {
@@ -198,23 +215,23 @@ export default function ClasesGrupales() {
               </span>
 
               <h1 className="mb-6 text-3xl font-extrabold leading-tight text-blue-900 md:text-5xl">
-                Clases grupales online para Bachillerato, PAU y Universidad
+                Clases grupales online y presenciales para Bachillerato, PAU y Universidad
               </h1>
 
-              <p className="mb-5 text-lg leading-8 text-gray-600">
-                En Mente Abierta Academia ofrecemos clases grupales online
-                en grupos reducidos para estudiantes de Bachillerato,
-                preparación de la Prueba de Acceso a la Universidad (PAU)
-                y asignaturas universitarias.
-              </p>
 
-              <p className="mb-7 text-base leading-8 text-gray-600">
-                Trabajamos especialmente Química, Física y Matemáticas,
-                combinando explicaciones claras, ejercicios prácticos,
-                clases en directo y recursos para repasar los contenidos.
-                Nuestro objetivo es ayudarte a comprender las asignaturas
-                y avanzar con mayor seguridad.
-              </p>
+<p className="mb-5 text-lg leading-8 text-gray-600">
+  En Mente Abierta Academia ofrecemos clases grupales en grupos reducidos
+  para estudiantes de Bachillerato, preparación de la PAU y Universidad.
+  Puedes elegir entre clases online y clases presenciales en Málaga,
+  Nerja y Vélez-Málaga.
+</p>
+
+<p className="mb-7 text-base leading-8 text-gray-600">
+  Trabajamos especialmente Química, Matemáticas y Física, con
+  explicaciones adaptadas al nivel de cada grupo, ejercicios prácticos,
+  clases en directo y recursos para repasar los contenidos.
+</p>
+
 
               <div className="mb-7 flex flex-wrap gap-3">
 
@@ -387,6 +404,74 @@ export default function ClasesGrupales() {
           </div>
 
         </section>
+      
+
+{/* MODALIDAD ONLINE Y PRESENCIAL */}
+
+<section className="mb-20 rounded-3xl border border-green-100 bg-white p-8 shadow-lg md:p-12">
+
+  <div className="mx-auto mb-10 max-w-4xl text-center">
+
+    <span className="text-sm font-bold uppercase tracking-[0.2em] text-green-700">
+      Elige cómo quieres aprender
+    </span>
+
+    <h2 className="mb-6 mt-3 text-3xl font-extrabold text-blue-900 md:text-4xl">
+      Clases grupales online y presenciales en Málaga
+    </h2>
+
+    <p className="text-lg leading-8 text-gray-600">
+      En Mente Abierta puedes acceder a nuestras clases grupales
+      tanto desde casa como de forma presencial en las zonas donde
+      ofrecemos atención académica.
+    </p>
+
+  </div>
+
+  <div className="grid gap-8 md:grid-cols-2">
+
+    <article className="rounded-2xl bg-blue-50 p-8">
+
+      <div className="mb-4 text-4xl">💻</div>
+
+      <h3 className="mb-4 text-xl font-bold text-blue-900">
+        Clases grupales online
+      </h3>
+
+      <p className="leading-7 text-gray-600">
+        Aprende desde cualquier lugar mediante clases online en directo,
+        explicaciones con pizarra digital, ejercicios y grabaciones
+        para repasar las sesiones.
+      </p>
+
+    </article>
+
+    <article className="rounded-2xl bg-green-50 p-8">
+
+      <div className="mb-4 text-4xl">📍</div>
+
+      <h3 className="mb-4 text-xl font-bold text-blue-900">
+        Clases grupales presenciales
+      </h3>
+
+      <p className="leading-7 text-gray-600">
+        También ofrecemos clases presenciales para estudiantes de
+        Málaga, Nerja y Vélez-Málaga. Consulta las materias, grupos
+        y disponibilidad de cada localidad.
+      </p>
+
+      <ul className="mt-5 space-y-3 font-semibold text-blue-900">
+        <li>📍 Málaga</li>
+        <li>📍 Nerja</li>
+        <li>📍 Vélez-Málaga</li>
+      </ul>
+
+    </article>
+
+  </div>
+
+</section>
+
 
         {/* NIVELES Y MODALIDADES */}
 
