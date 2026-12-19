@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export const metadata = {
   title:
-    "Clases de Química Universitaria | Online y Málaga – Mente Abierta",
+    "Clases de Química Universitaria | Online y Málaga. Mente Abierta",
   description:
     "Clases particulares de Química para estudiantes universitarios. Química General, Orgánica, Inorgánica, Analítica y más. Apoyo personalizado online y presencial en Málaga, Nerja y Vélez-Málaga.",
     keywords: [
