@@ -1,27 +1,30 @@
+
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import ScrollReveal from "../components/ScrollReveal";
 
-export const metadata = {
+export const metadata: Metadata = {
   title:
     "Terapia Ocupacional en Málaga y Granada | Academia Mente Abierta",
   description:
-    "Terapia ocupacional infantil y para mayores en Málaga y Granada. Atención a domicilio y en centros colaboradores. Intervención individualizada en autonomía, neurorehabilitación, desarrollo infantil y envejecimiento. Asesoramiento online a familias de toda España.",
+    "Terapia ocupacional infantil, adultos y mayores en Málaga y Granada. Atención a domicilio, neurorehabilitación, integración sensorial y asesoramiento online a familias de toda España.",
   keywords: [
     "terapia ocupacional Málaga",
     "terapeuta ocupacional Málaga",
-    "terapia de la vejez Málaga",
     "terapia ocupacional Granada",
-    "integración sensorial",
-    "selectividad alimentaria autismo",
     "terapia ocupacional infantil",
     "terapia ocupacional para mayores",
+    "integración sensorial",
+    "terapia ocupacional TEA",
+    "terapia ocupacional TDAH",
+    "neurodesarrollo infantil",
     "neurorehabilitación",
-    "desarrollo infantil",
     "estimulación cognitiva en demencias",
-    "asesoramiento a familias",
+    "asesoramiento online terapia ocupacional",
+    "asesoramiento a familias online",
   ],
-  };
+};
 
 const whatsappUrl = `https://wa.me/34604332608?text=${encodeURIComponent(
   "Hola, me gustaría recibir información sobre los servicios de Academia Mente Abierta."
@@ -91,6 +94,7 @@ export default function TerapiaOcupacional() {
   return (
     <main className="bg-gray-50 min-h-screen overflow-x-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
         {/* CABECERA */}
         <h1
           className="font-extrabold text-center text-blue-900 mb-3 sm:mb-4 leading-tight"
@@ -110,74 +114,79 @@ export default function TerapiaOcupacional() {
           Adaptación del entorno
         </p>
 
+        {/* UBICACIÓN Y MODALIDAD DE ATENCIÓN */}
+        <section className="max-w-4xl mx-auto mb-10 sm:mb-14 rounded-2xl bg-blue-50 border border-blue-100 p-5 sm:p-8">
 
+          <h2 className="text-xl sm:text-2xl font-bold text-blue-900 mb-4 text-center">
+            Terapia Ocupacional en Málaga y Granada
+          </h2>
 
-{/* UBICACIÓN Y MODALIDAD DE ATENCIÓN */}
-<section className="max-w-4xl mx-auto mb-10 sm:mb-14 rounded-2xl bg-blue-50 border border-blue-100 p-5 sm:p-8">
+          <p className="text-gray-700 leading-7 mb-5 text-center">
+            En Academia Mente Abierta ofrecemos servicios de Terapia
+            Ocupacional para niños, adolescentes, adultos y personas
+            mayores en las provincias de Málaga y Granada.
+            Nos desplazamos al domicilio y trabajamos también
+            en centros colaboradores.
+          </p>
 
-  <h2 className="text-xl sm:text-2xl font-bold text-blue-900 mb-4 text-center">
-    Terapia Ocupacional en Málaga y Granada
-  </h2>
+          <div className="grid sm:grid-cols-2 gap-4 mb-5">
 
-  <p className="text-gray-700 leading-7 mb-5 text-center">
-    En Academia Mente Abierta ofrecemos servicios de Terapia
-    Ocupacional para niños, adolescentes, adultos y personas
-    mayores en las provincias de Málaga y Granada.
-    Nos desplazamos al domicilio y trabajamos también
-    en centros colaboradores.
-  </p>
+            <div className="bg-white rounded-xl p-5">
+              <h3 className="font-bold text-blue-800 mb-3">
+                Terapia Ocupacional en Málaga
+              </h3>
+              <p className="text-gray-700 text-sm leading-6">
+                Atención a domicilio y en centros colaboradores
+                en Málaga y su provincia, incluyendo Málaga
+                capital, Nerja y Vélez-Málaga.
+              </p>
+            </div>
 
-  <div className="grid sm:grid-cols-2 gap-4 mb-5">
+            <div className="bg-white rounded-xl p-5">
+              <h3 className="font-bold text-blue-800 mb-3">
+                Terapia Ocupacional en Granada
+              </h3>
+              <p className="text-gray-700 text-sm leading-6">
+                Atención personalizada a domicilio y en centros
+                colaboradores en la provincia de Granada.
+              </p>
+            </div>
 
-    <div className="bg-white rounded-xl p-5">
-      <h3 className="font-bold text-blue-800 mb-3">
-        Terapia Ocupacional en Málaga
-      </h3>
-      <p className="text-gray-700 text-sm leading-6">
-        Atención a domicilio y en centros colaboradores
-        en Málaga y su provincia, incluyendo Málaga
-        capital, Nerja y Vélez-Málaga.
-      </p>
-    </div>
+          </div>
 
-    <div className="bg-white rounded-xl p-5">
-      <h3 className="font-bold text-blue-800 mb-3">
-        Terapia Ocupacional en Granada
-      </h3>
-      <p className="text-gray-700 text-sm leading-6">
-        Atención personalizada a domicilio y en centros
-        colaboradores en la provincia de Granada.
-      </p>
-    </div>
+          <div className="border-t border-blue-200 pt-5">
+            <h3 className="font-bold text-blue-900 mb-3 text-center">
+              Asesoramiento online a familias de toda España
+            </h3>
 
-  </div>
+            <p className="text-gray-700 text-sm leading-7 text-center">
+              Ofrecemos orientación y acompañamiento online a familias
+              de cualquier punto de España. Un espacio para resolver
+              dudas, recibir pautas y encontrar estrategias adaptadas
+              a las necesidades de cada familia.
+            </p>
 
-  <div className="border-t border-blue-200 pt-5">
-    <h3 className="font-bold text-blue-900 mb-3 text-center">
-      Asesoramiento y apoyo online a familias en toda España
-    </h3>
+            <div className="text-center mt-4">
+              <Link
+                href="/asesoramientoonline"
+                className="inline-flex items-center justify-center text-blue-800 font-bold hover:text-blue-950 underline underline-offset-4"
+              >
+                Descubre nuestro asesoramiento online →
+              </Link>
+            </div>
+          </div>
 
-    <p className="text-gray-700 text-sm leading-7 text-center">
-      Ofrecemos orientación, asesoramiento y acompañamiento
-      online a familias de cualquier punto de España.
-      Un espacio para resolver dudas, recibir pautas
-      y encontrar estrategias adaptadas a las necesidades
-      de cada familia.
-    </p>
-  </div>
-
-</section>
-
+        </section>
 
         {/* TARJETA SESIONES */}
         <ScrollReveal>
           <Link href="/sesiones" className={`${cardClass} mb-8 sm:mb-14`}>
             <div className="flex flex-col lg:flex-row items-center gap-5 sm:gap-10 p-4 sm:p-8">
-              {/* Imagen */}
+
               <div className="w-full lg:w-2/5 flex justify-center">
                 <Image
                   src="/rehabilitacion.jpeg"
-                  alt="Rehabilitación"
+                  alt="Sesiones de terapia ocupacional y rehabilitación individualizada"
                   width={500}
                   height={350}
                   sizes="(max-width: 1024px) 100vw, 40vw"
@@ -185,15 +194,16 @@ export default function TerapiaOcupacional() {
                 />
               </div>
 
-              {/* Contenido */}
               <div className="flex-1 min-w-0 w-full">
                 <h2 className="text-2xl sm:text-3xl font-bold text-blue-900 mb-4 sm:mb-6 leading-tight">
                   Sesiones de Terapia Ocupacional
                 </h2>
 
                 <p className="text-gray-700 mb-5 sm:mb-6 leading-7">
-                  Especialistas en atención temprana y rehabilitación,
-                  neurodesarrollo, envejecimiento y demencias.
+                  Atención especializada en terapia ocupacional infantil,
+                  neurodesarrollo, rehabilitación, envejecimiento y demencias.
+                  Intervenciones individualizadas para favorecer la autonomía
+                  y la participación en las actividades de la vida diaria.
                 </p>
 
                 <h3 className="text-lg sm:text-xl font-semibold text-blue-900 mb-3">
@@ -206,7 +216,6 @@ export default function TerapiaOcupacional() {
                   ))}
                 </ul>
 
-                {/* Situaciones: cajas separadas en móvil, dos columnas en escritorio */}
                 <div className="space-y-3 sm:space-y-4 mb-6 sm:mb-8">
                   {situaciones.map((s) => (
                     <div
@@ -227,6 +236,83 @@ export default function TerapiaOcupacional() {
                 </div>
 
                 <span className={btnClass}>Más información →</span>
+              </div>
+            </div>
+          </Link>
+        </ScrollReveal>
+
+        {/* TARJETA ASESORAMIENTO ONLINE */}
+        <ScrollReveal>
+          <Link
+            href="/asesoramientoonline"
+            className={`${cardClass} mb-8 sm:mb-14`}
+            aria-label="Acceder al asesoramiento online en Terapia Ocupacional para familias"
+          >
+            <div className="flex flex-col lg:flex-row items-center gap-5 sm:gap-10 p-4 sm:p-8">
+
+              {/* IMAGEN */}
+              <div className="w-full lg:w-2/5 flex justify-center">
+                <Image
+                  src="/asesoramiento.jpeg"
+                  alt="Asesoramiento online en Terapia Ocupacional para familias de toda España"
+                  width={500}
+                  height={350}
+                  sizes="(max-width: 1024px) 100vw, 40vw"
+                  className={imgClass}
+                />
+              </div>
+
+              {/* CONTENIDO */}
+              <div className="flex-1 min-w-0 w-full">
+
+                <span className="inline-block bg-blue-100 text-blue-800 text-xs sm:text-sm font-bold px-3 py-1.5 rounded-full mb-4">
+                  ONLINE · TODA ESPAÑA
+                </span>
+
+                <h2 className="text-2xl sm:text-3xl font-bold text-blue-900 mb-4 sm:mb-6 leading-tight">
+                  Asesoramiento online en Terapia Ocupacional para familias
+                </h2>
+
+                <p className="text-gray-700 mb-5 sm:mb-6 leading-7">
+                  ¿Tienes dudas sobre el desarrollo de tu hijo o las
+                  necesidades de un familiar? Te ofrecemos orientación
+                  profesional online, con estrategias adaptadas a vuestra
+                  situación y a vuestro día a día, desde cualquier lugar
+                  de España.
+                </p>
+
+                <h3 className="text-lg sm:text-xl font-semibold text-blue-900 mb-3">
+                  ¿Sobre qué podemos orientarte?
+                </h3>
+
+                <ul className={listClass}>
+                  <li>✔ Neurodesarrollo infantil</li>
+                  <li>✔ Trastorno del Espectro Autista (TEA)</li>
+                  <li>✔ Trastorno por Déficit de Atención (TDAH)</li>
+                  <li>✔ Integración y procesamiento sensorial</li>
+                  <li>✔ Autonomía y actividades cotidianas</li>
+                  <li>✔ Rutinas y participación familiar</li>
+                  <li>✔ Alimentación y selectividad alimentaria</li>
+                  <li>✔ Orientación a familiares y cuidadores</li>
+                </ul>
+
+                <div className="rounded-xl bg-blue-50/60 p-4 mb-6 sm:mb-8">
+                  <h3 className="font-bold text-blue-900 mb-2">
+                    Un acompañamiento adaptado a cada familia
+                  </h3>
+
+                  <p className="text-gray-700 text-sm sm:text-base leading-7">
+                    Escuchamos vuestras preocupaciones, conocemos vuestras
+                    necesidades y os orientamos con recursos y estrategias
+                    prácticas para favorecer la autonomía y el bienestar
+                    en las actividades de la vida diaria.
+                  </p>
+                </div>
+
+                <span className={btnClass}>
+                  Más información sobre el asesoramiento online →
+                </span>
+
               </div>
             </div>
           </Link>
@@ -253,20 +339,20 @@ export default function TerapiaOcupacional() {
         <ScrollReveal>
           <Link href="/cursosterapia" className={cardClass}>
             <div className="flex flex-col-reverse lg:flex-row items-center gap-5 sm:gap-10 p-4 sm:p-8">
-              {/* Contenido */}
+
               <div className="flex-1 min-w-0 w-full">
                 <h2 className="text-2xl sm:text-3xl font-bold text-blue-900 mb-4 sm:mb-6 leading-tight">
-                  ¿Eres familiar y profesional y quieres aprender más?
+                  ¿Eres familiar o profesional y quieres aprender más?
                 </h2>
 
                 <p className="text-gray-700 mb-3 sm:mb-4 leading-7">
-                  Aprende a tu ritmo con nuestros cursos grabados disponibles
-                  las 24 horas del día.
+                  Aprende a tu ritmo con nuestros cursos grabados,
+                  disponibles las 24 horas del día.
                 </p>
 
                 <p className="text-gray-700 mb-3 sm:mb-4 leading-7">
-                  Accede desde cualquier lugar y en cualquier momento a
-                  contenidos de alta calidad diseñados por profesionales.
+                  Accede desde cualquier lugar y en cualquier momento
+                  a contenidos diseñados por profesionales.
                 </p>
 
                 <p className="text-gray-700 mb-5 sm:mb-6 leading-7">
@@ -286,20 +372,21 @@ export default function TerapiaOcupacional() {
                 <span className={btnClass}>Ver cursos →</span>
               </div>
 
-              {/* Imagen */}
               <div className="w-full lg:w-2/5 flex justify-center">
                 <Image
                   src="/demencias.jpeg"
-                  alt="Cursos online"
+                  alt="Cursos online de terapia ocupacional para familias y profesionales"
                   width={500}
                   height={350}
                   sizes="(max-width: 1024px) 100vw, 40vw"
                   className={imgClass}
                 />
               </div>
+
             </div>
           </Link>
         </ScrollReveal>
+
       </div>
     </main>
   );
