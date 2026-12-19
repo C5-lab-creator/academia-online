@@ -23,7 +23,6 @@ export const metadata: Metadata = {
     "clases FP Málaga",
     "clases de FP Grado Medio",
     "clases de FP Grado Superior",
-    "apoyo escolar Formación Profesional",
     "refuerzo asignaturas FP",
     "preparación exámenes FP",
     "Matemáticas para FP",
