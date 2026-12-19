@@ -131,7 +131,7 @@ export default function BachilleratoPage() {
         </p>
 
         <h1 className="text-4xl md:text-5xl font-bold text-blue-900 mb-6">
-          Clases particulares de Bachillerato y preparación de la PAU
+          Clases particulares Química, Física y Matemáticas de Bachillerato y preparación de selectividad (PAU)
         </h1>
 
         <p className="text-lg text-gray-700 leading-relaxed mb-5">
