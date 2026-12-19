@@ -227,6 +227,49 @@ export default function Universidad() {
         </p>
       </section>
 
+      {/* QUÉ OFRECEMOS */}
+
+      <section className="max-w-7xl mx-auto px-6 pb-16">
+        <h2 className="text-3xl font-bold text-blue-900 text-center mb-10">
+          ¿Qué ofrecemos?
+        </h2>
+
+        <div className="grid md:grid-cols-3 gap-8">
+          <article className="bg-white rounded-3xl shadow-xl p-8">
+            <div className="text-5xl mb-5">⚗️</div>
+            <h3 className="text-xl font-bold text-blue-900 mb-4">
+              Clases personalizadas
+            </h3>
+            <p className="text-gray-700 leading-7">
+              Adaptadas al nivel y necesidades de cada estudiante para
+              conseguir una comprensión sólida de la asignatura.
+            </p>
+          </article>
+
+          <article className="bg-white rounded-3xl shadow-xl p-8">
+            <div className="text-5xl mb-5">📚</div>
+            <h3 className="text-xl font-bold text-blue-900 mb-4">
+              Preparación de exámenes
+            </h3>
+            <p className="text-gray-700 leading-7">
+              Resolución de ejercicios, problemas, prácticas y preparación
+              específica para exámenes universitarios.
+            </p>
+          </article>
+
+          <article className="bg-white rounded-3xl shadow-xl p-8">
+            <div className="text-5xl mb-5">💻</div>
+            <h3 className="text-xl font-bold text-blue-900 mb-4">
+              Clases online
+            </h3>
+            <p className="text-gray-700 leading-7">
+              Clases en directo mediante pizarra digital con seguimiento
+              individualizado y materiales adaptados.
+            </p>
+          </article>
+        </div>
+      </section>
+
       {/* GRADOS UNIVERSITARIOS RELACIONADOS */}
 
       <section className="max-w-7xl mx-auto px-6 pb-16">
@@ -311,48 +354,7 @@ export default function Universidad() {
         </div>
       </section>
 
-      {/* QUÉ OFRECEMOS */}
 
-      <section className="max-w-7xl mx-auto px-6 pb-16">
-        <h2 className="text-3xl font-bold text-blue-900 text-center mb-10">
-          ¿Qué ofrecemos?
-        </h2>
-
-        <div className="grid md:grid-cols-3 gap-8">
-          <article className="bg-white rounded-3xl shadow-xl p-8">
-            <div className="text-5xl mb-5">⚗️</div>
-            <h3 className="text-xl font-bold text-blue-900 mb-4">
-              Clases personalizadas
-            </h3>
-            <p className="text-gray-700 leading-7">
-              Adaptadas al nivel y necesidades de cada estudiante para
-              conseguir una comprensión sólida de la asignatura.
-            </p>
-          </article>
-
-          <article className="bg-white rounded-3xl shadow-xl p-8">
-            <div className="text-5xl mb-5">📚</div>
-            <h3 className="text-xl font-bold text-blue-900 mb-4">
-              Preparación de exámenes
-            </h3>
-            <p className="text-gray-700 leading-7">
-              Resolución de ejercicios, problemas, prácticas y preparación
-              específica para exámenes universitarios.
-            </p>
-          </article>
-
-          <article className="bg-white rounded-3xl shadow-xl p-8">
-            <div className="text-5xl mb-5">💻</div>
-            <h3 className="text-xl font-bold text-blue-900 mb-4">
-              Clases online
-            </h3>
-            <p className="text-gray-700 leading-7">
-              Clases en directo mediante pizarra digital con seguimiento
-              individualizado y materiales adaptados.
-            </p>
-          </article>
-        </div>
-      </section>
 
       {/* METODOLOGÍA */}
 
@@ -384,9 +386,6 @@ export default function Universidad() {
 
       <section className="max-w-7xl mx-auto px-6 pb-16">
         <div className="bg-blue-950 text-white rounded-3xl shadow-xl p-8 md:p-12">
-          <h2 className="text-3xl font-bold mb-6">
-            Modalidades de las clases de Química General
-          </h2>
 
           <div className="grid sm:grid-cols-2 gap-5 text-lg">
             <p>✔ Clases individuales.</p>
@@ -477,9 +476,6 @@ export default function Universidad() {
 
       <section className="max-w-5xl mx-auto px-6 pb-16 text-center">
         <div className="bg-gradient-to-r from-blue-900 to-blue-700 rounded-3xl p-10 md:p-14 text-white shadow-xl">
-          <h2 className="text-3xl font-bold mb-5">
-            ¿Necesitas ayuda con Química General?
-          </h2>
 
           <p className="text-blue-100 text-lg mb-8">
             Contacta con Mente Abierta y encuentra el apoyo académico
