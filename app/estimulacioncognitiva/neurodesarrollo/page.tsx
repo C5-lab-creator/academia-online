@@ -15,6 +15,8 @@ export const metadata = {
     "terapia ocupacional infantil Málaga",
     "terapeuta ocupacional infantil Málaga",
     "terapia ocupacional Axarquía",
+    "terapia ocupacional Vélez-Málaga",
+    "terapia ocupacional Torrox",
     "terapia ocupacional Nerja",
     "terapia ocupacional TEA",
     "terapia ocupacional TDAH",
