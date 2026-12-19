@@ -385,7 +385,7 @@ export default function AsesoramientoOnline() {
       {/* VOLVER */}
       <div className="text-center py-8">
         <Link
-          href="/terapia-ocupacional"
+          href="/terapiaocupacional"
           className="text-blue-700 hover:text-blue-900 font-semibold underline"
         >
           ← Volver a Terapia Ocupacional
