@@ -135,7 +135,7 @@ export default function QuimicaBachillerato() {
         </ul>
 
         <span className="inline-block bg-blue-900 text-white font-semibold px-6 py-3 rounded-xl group-hover:bg-blue-700 transition">
-          Ver curso →
+          Reserva tu clase →
         </span>
       </Link>
     ))}
