@@ -3,31 +3,54 @@ import Link from "next/link";
 import Image from "next/image";
 import ScrollReveal from "../components/ScrollReveal";
 
+
 export const metadata = {
   title:
-    "Academia Online de Química, Física y Matemáticas | Selectividad PAU",
+    "Academia de Ciencias Online | Química, Física y Matemáticas – Mente Abierta",
+
   description:
-    "Clases particulares de Química, Física y Matemáticas para ESO, Bachillerato y Universidad. Preparación Selectividad PAU, clases online y formación grabada.",
-   keywords: [
-    "clases particulares bachillerato Málaga",
-    "academia online",
+    "Academia especializada en clases de Química, Física y Matemáticas para ESO, Bachillerato y Universidad. Preparación PAU y Selectividad, clases online y cursos grabados.",
+
+  keywords: [
+    "academia de ciencias online",
+    "clases particulares de química",
+    "clases de física online",
+    "clases de matemáticas online",
+    "academia preparación PAU",
     "preparación selectividad química",
     "preparación selectividad física",
     "preparación selectividad matemáticas",
+    "clases particulares bachillerato Málaga",
+    "profesor particular de química Málaga",
+    "clases de ciencias para bachillerato",
+    "clases de química universidad",
+    "academia online de química",
   ],
-    alternates: {
-    canonical: "https://www.academia-menteabierta.com/academia",
+
+  alternates: {
+    canonical: "https://academia-menteabierta.com/academia",
   },
+
   openGraph: {
-    title: "Academia Mente Abierta | Clases y preparación PAU",
+    title:
+      "Academia Mente Abierta | Academia de Ciencias y Preparación PAU",
     description:
-      "Clases particulares de Ciencias, preparación PAU y cursos online de Química, Física y Matemáticas.",
-    url: "https://www.academia-menteabierta.com/academia",
+      "Aprende Química, Física y Matemáticas con clases especializadas para ESO, Bachillerato y Universidad. Prepara la PAU con clases online y formación flexible.",
+    url: "https://academia-menteabierta.com/academia",
     siteName: "Academia Mente Abierta",
     locale: "es_ES",
     type: "website",
   },
+
+  twitter: {
+    card: "summary_large_image",
+    title:
+      "Academia Mente Abierta | Ciencias y Preparación PAU",
+    description:
+      "Clases de Química, Física y Matemáticas. ESO, Bachillerato, Universidad y preparación Selectividad PAU.",
+  },
 };
+
 
 const ofrecemosClases = [
   "Refuerzo escolar y académico",
