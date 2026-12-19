@@ -34,7 +34,7 @@ export const metadata: Metadata = {
   ],
 
   alternates: {
-    canonical: "/asesoramientoonline",
+    canonical: "/asesoramientofamilias",
   },
 
   openGraph: {
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
       "Asesoramiento Online en Terapia Ocupacional para Familias",
     description:
       "Recibe orientación profesional online sobre neurodesarrollo, TEA, TDAH, integración sensorial, alimentación y autonomía. Atención a familias de toda España.",
-    url: "/asesoramientoonline",
+    url: "/asesoramientofamilias",
     siteName: "Academia Mente Abierta",
     locale: "es_ES",
     type: "website",
