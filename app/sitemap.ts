@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
     // Terapia Ocupacional
     { path: "/terapiaocupacional", priority: 0.95 },
+    { path: "/asesoramientofamilias", priority: 0.95 },
     { path: "/sesiones", priority: 0.85 },
     { path: "/estimulacioncognitiva", priority: 0.9 },
     { path: "/rehabilitacionfisica", priority: 0.85 },

@@ -149,7 +149,7 @@ const faqs = [
   {
     question: "¿El asesoramiento online sustituye a una intervención presencial?",
     answer:
-      "No necesariamente. El asesoramiento permite orientar y ofrecer estrategias, pero no sustituye una valoración presencial cuando esta sea necesaria.",
+      "No necesariamente. El asesoramiento permite orientar y ofrecer estrategias, pero no sustituye una valoración presencial cuando esta sea necesaria. También ofrecemos sesiones presenciales en Málaga, Nerja y Vélez-Málaga. ",
   },
 ];
 

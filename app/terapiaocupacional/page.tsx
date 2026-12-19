@@ -244,7 +244,7 @@ export default function TerapiaOcupacional() {
         {/* TARJETA ASESORAMIENTO ONLINE */}
         <ScrollReveal>
           <Link
-            href="/asesoramientoonline"
+            href="/asesoramientofamilias"
             className={`${cardClass} mb-8 sm:mb-14`}
             aria-label="Acceder al asesoramiento online en Terapia Ocupacional para familias"
           >
