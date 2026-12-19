@@ -7,12 +7,34 @@ import ContactForm from "./contact";
 const SITE_URL = "https://academia-menteabierta.com";
 const PAGE_URL = `${SITE_URL}/formacion-profesional`;
 
+
 export const metadata: Metadata = {
   title:
-    "Clases Particulares de FP en Málaga | Grado Medio y Superior",
+    "Clases Particulares de FP Online y Málaga | Grado Medio y Superior",
 
   description:
-    "Clases particulares de Formación Profesional (FP) para Grado Medio y Superior. Matemáticas, física, química y módulos técnicos. Online y presencial en Málaga, Nerja y Vélez-Málaga.",
+    "Clases particulares de Formación Profesional (FP) para Grado Medio y Superior. Profesor particular de Matemáticas, Física, Química y módulos técnicos. Clases online y presenciales en Málaga, Nerja y Vélez-Málaga.",
+
+  keywords: [
+    "clases particulares FP",
+    "clases particulares Formación Profesional",
+    "profesor particular FP",
+    "clases FP online",
+    "clases FP Málaga",
+    "clases de FP Grado Medio",
+    "clases de FP Grado Superior",
+    "apoyo escolar Formación Profesional",
+    "refuerzo asignaturas FP",
+    "preparación exámenes FP",
+    "Matemáticas para FP",
+    "Física para FP",
+    "Química para FP",
+    "módulos profesionales FP",
+    "clases particulares Málaga",
+    "clases particulares Nerja",
+    "clases particulares Vélez-Málaga",
+    "Mente Abierta Academia",
+  ],
 
   alternates: {
     canonical: PAGE_URL,
@@ -20,9 +42,9 @@ export const metadata: Metadata = {
 
   openGraph: {
     title:
-      "Clases Particulares de Formación Profesional | Mente Abierta",
+      "Clases Particulares de FP Online y Presenciales | Mente Abierta Academia",
     description:
-      "Apoyo personalizado para estudiantes de FP. Refuerzo de asignaturas, ejercicios prácticos y preparación de exámenes.",
+      "¿Estudias Formación Profesional? Recibe apoyo personalizado en Grado Medio y Superior, Matemáticas, Física, Química y módulos técnicos. Clases online y en Málaga, Nerja y Vélez-Málaga.",
     url: PAGE_URL,
     siteName: "Mente Abierta Academia",
     locale: "es_ES",
@@ -32,16 +54,17 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/formacionprofesional.jpeg`,
         width: 1200,
         height: 630,
-        alt: "Clases particulares de Formación Profesional",
+        alt: "Clases particulares de Formación Profesional de Grado Medio y Superior en Mente Abierta Academia",
       },
     ],
   },
 
   twitter: {
     card: "summary_large_image",
-    title: "Clases Particulares de FP | Mente Abierta",
+    title:
+      "Clases Particulares de FP | Mente Abierta Academia",
     description:
-      "Clases de Formación Profesional para Grado Medio y Superior. Málaga, Nerja y Vélez-Málaga.",
+      "Apoyo para FP de Grado Medio y Superior. Matemáticas, Física, Química y módulos técnicos. Online y presencial.",
     images: [`${SITE_URL}/formacionprofesional.jpeg`],
   },
 
@@ -51,9 +74,13 @@ export const metadata: Metadata = {
     googleBot: {
       index: true,
       follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
     },
   },
 };
+
 
 const structuredData = {
   "@context": "https://schema.org",
