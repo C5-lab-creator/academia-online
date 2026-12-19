@@ -2,14 +2,35 @@
 import Link from "next/link";
 import ContactForm from "./contactForm";
 
+
 export const metadata = {
-  title: "Adaptaciones del Hogar para Mayores y Discapacidad | Mente Abierta",
+  title:
+    "Adaptación del Hogar Online | Terapia Ocupacional en España – Mente Abierta",
   description:
-    "Asesoramiento en adaptaciones del hogar para personas mayores y con discapacidad. Mejoramos la accesibilidad, la seguridad y la autonomía mediante recomendaciones personalizadas.",
+    "Asesoramiento online en adaptación del hogar para personas mayores, discapacidad y movilidad reducida. Terapia Ocupacional, accesibilidad en viviendas, adaptación de baños, eliminación de barreras y productos de apoyo en toda España.",
+  keywords: [
+    "adaptación del hogar online",
+    "asesoramiento adaptación del hogar",
+    "terapia ocupacional online",
+    "adaptaciones del hogar para personas mayores",
+    "adaptación de viviendas para personas con discapacidad",
+    "accesibilidad en viviendas",
+    "adaptación de baños para personas mayores",
+    "adaptación del hogar para movilidad reducida",
+    "eliminación de barreras arquitectónicas",
+    "productos de apoyo para el hogar",
+    "prevención de caídas en el domicilio",
+    "autonomía personal en el hogar",
+    "asesoramiento en accesibilidad doméstica",
+    "terapeuta ocupacional asesoramiento online",
+    "adaptaciones domiciliarias en España",
+    "adaptaciones del hogar para niños con autismo"
+  ],
   openGraph: {
-    title: "Adaptaciones del hogar | Mente Abierta",
+    title:
+      "Adaptación del Hogar Online | Terapia Ocupacional – Mente Abierta",
     description:
-      "Valoración del entorno doméstico y asesoramiento para mejorar la accesibilidad, la seguridad y la autonomía personal.",
+      "Asesoramiento online de Terapia Ocupacional en accesibilidad, adaptación de viviendas, productos de apoyo y eliminación de barreras para mejorar la autonomía y seguridad en el hogar en toda España.",
     type: "website",
     locale: "es_ES",
   },
